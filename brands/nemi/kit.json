@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "nemi",
+  "status": "provisional",
+  "name": "Nemi",
+  "description": "Kit de trabajo con logotipo, tipografías y colores tomados del frontend oficial de Nemi.",
+  "audience": "Profesionales de salud independientes y equipos clínicos en Chile.",
+  "valueProposition": "Agenda en línea, recordatorios y cobro del precio o un abono al reservar, según la configuración y disponibilidad.",
+  "personality": ["Clínica serena", "Cercana", "Precisa"],
+  "tone": "Español de Chile, directo y respetuoso con pacientes y profesionales.",
+  "tokens": {
+    "ink": "#003629",
+    "paper": "#faf9f4",
+    "accent": "#fe7554",
+    "dim": "#376757",
+    "displayFont": "Newsreader",
+    "monoFont": "Plus Jakarta Sans"
+  },
+  "fontFiles": [
+    {
+      "family": "Newsreader",
+      "file": "fonts/Newsreader-latin-variable.woff2",
+      "weight": "400 600",
+      "license": "SIL Open Font License 1.1 · fonts/Newsreader-OFL.txt"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "file": "fonts/PlusJakartaSans-latin-variable.woff2",
+      "weight": "400 800",
+      "license": "SIL Open Font License 1.1 · fonts/PlusJakartaSans-OFL.txt"
+    }
+  ],
+  "logos": [
+    {
+      "variant": "paper",
+      "file": "nemi-wordmark.svg",
+      "alt": "Nemi"
+    }
+  ],
+  "iconography": "Acentos de línea y esquinas suaves. El wordmark conserva sus colores de origen.",
+  "artDirection": "Serene Clinical según el frontend de Nemi, con verde clínico, papel cálido y coral como acento.",
+  "photography": "Fotografía editorial con luz lateral natural, fisonomías y espacios ficticios. Usa materiales oficiales o licenciados.",
+  "motion": "Movimientos de cámara contenidos, cortes por forma y contraste de escala.",
+  "audio": "Ambiente clínico sutil con música original instrumental y sin voz para este Reel.",
+  "restrictions": [
+    "Identidad visual documentada en el frontend. El kit editorial sigue pendiente de aprobación de marca.",
+    "Evita datos de pacientes y promesas cuantificadas de asistencia.",
+    "No presentes un pago exitoso ni afirmes disponibilidad de cobros sin confirmar el entorno de publicación."
+  ],
+  "references": [
+    "https://nemi.cl/",
+    "Frontend de Nemi · DESIGN.md, src/styles/tokens.css y src/assets/brand/nemi-wordmark.svg"
+  ],
+  "callsToAction": ["Conoce Nemi"]
+}

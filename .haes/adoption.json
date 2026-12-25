@@ -1,0 +1,10 @@
+{
+  "schema": "haes.repository.adoption.v1",
+  "version": "1.6.0",
+  "files": {
+    ".haes/config.json": "bf6be59e13f9673ef90fc6f4a52f4faa4aeec3298253d9bbb637b7d3ce100237",
+    ".agents/skills/haes-project-orientation/SKILL.md": "4ab5dafcf471d6f3d609199440e27c9410bfdc4aeb2a8a9efb0b9c52b529963a",
+    ".codex/agents/haes_project_explorer.toml": "25539cb11900d88316762a6919f33315e91b2195ca3aed9d281a1d94f9dd460f"
+  },
+  "index": null
+}

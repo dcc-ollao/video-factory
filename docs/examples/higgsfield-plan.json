@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "productionId": "demo-hibrida",
+  "scenes": [
+    {
+      "sceneId": "demo",
+      "mode": "hybrid",
+      "intent": "fondo",
+      "technique": "Placa de luz para la pantalla del dispositivo, pensada para el recorte vertical.",
+      "continuity": "Luz de izquierda a derecha y paleta neutra. Evitar texto, logos y datos de cliente.",
+      "camera": "Plano fijo con espacio para el encuadre del dispositivo.",
+      "localLayer": "Dispositivo, marca y tipografía en React.",
+      "assetId": "placa-luz",
+      "kind": "image",
+      "model": "z_image",
+      "prompt": "Plain studio study of softly lit neutral geometric shapes, portrait composition, no text or logos",
+      "promptAuthorization": {
+        "by": "Equipo del ejemplo",
+        "evidence": "Texto público de demostración. En una pieza real, sustituir por la autorización del brief."
+      },
+      "parameters": { "aspect_ratio": "9:16" },
+      "references": [],
+      "license": "Ejemplo de planificación. Confirmar derechos del resultado antes de usarlo fuera de la prueba."
+    },
+    {
+      "sceneId": "resultado",
+      "mode": "local",
+      "intent": "grafica",
+      "technique": "Rotular los datos de demostración y componer las métricas con React.",
+      "continuity": "Mantener paleta y transición del storyboard."
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+# Video Factory
+
+Estudio audiovisual local basado en Remotion. Un kit de marca y un manifest por producción definen las escenas, el montaje y los recursos. Codex o Claude Code pueden convertir un brief en una pieza que se previsualiza en Studio y se exporta como MP4.
+
+## Empezar
+
+Instala Node.js 22.13 o superior de la rama 22, npm y Git. Instala FFmpeg y FFprobe y verifica que estén en PATH. El control de Studio usa Microsoft Edge en Windows y Chrome en macOS. La primera compilación o el primer render pueden descargar el navegador y los binarios públicos que usa Remotion.
+
+```sh
+npm ci
+npm run check
+npm test
+npm run dev
+```
+
+Abre la dirección local que imprime Studio y selecciona `video-factory-showreel`. Con el puerto por defecto, abre [la composición del showreel](http://localhost:3000/video-factory-showreel). Hay seis muestras ejecutables en **Plantillas** y composiciones aisladas dentro de la carpeta de cada producción. Edita el manifest en el repositorio y observa el resultado en Studio. Reinicia Studio si una producción recién creada tarda en aparecer. En PowerShell usa `npm.cmd` en los ejemplos con argumentos después de `--`.
+
+El showreel dura 25 s y es vertical, a 1080 × 1920 y 30 FPS. El [informe de calidad](productions/video-factory-showreel/quality.md) describe el render y la revisión.
+
+## Pedir una producción
+
+> Crea un reel de 12 segundos para mostrar cómo se exporta un informe. Usa un kit aprobado, mi captura local y subtítulos en español. Presupuesto externo cero. Enséñame la escena de producto en Studio antes del render final.
+
+Indica marca, objetivo, audiencia, mensaje, plataforma, duración y recursos autorizados. Añade el cierre esperado, las restricciones y quién aprueba la vista previa. El agente puede empezar con una plantilla y ajustar el manifest o crear nuevas escenas en React cuando el brief lo requiera.
+
+```sh
+npm run production:new -- informes --template product-demo --brand video-factory --format vertical --fps 30
+npm run production:validate -- informes
+npm run production:preview -- informes --scene demo --frame 60
+npm run production:render -- informes --scene demo --frames 30-59
+npm run production:qa -- informes --scene demo --frames 30-59
+npm run production:render -- informes --crf 18
+```
+
+La CLI crea `productions/informes/manifest.json`, el brief, el storyboard, el registro de decisiones y el informe de calidad. Edita `headline`, `copy`, `assetIds` y `durationFrames` de cada escena. Mantén en orden el storyboard y recalcula la duración total como la suma de escenas menos solapamientos. Los rangos incluyen ambos extremos y parten en cero. Con `--scene` el rango usa el tiempo local de la escena, sin cortes adyacentes. Sin `--scene` usa el montaje y conserva sus transiciones y mezcla.
+
+Para revisar una captura usa `production:preview -- ID --frame N`. Usa `--frames N-M` para un clip de previsualización a resolución reducida. `production:render` conserva el preset y guarda el MP4 en `output/`. El CRF predeterminado es 18 y la concurrencia es 3. `npm run render` genera `output/video-factory-showreel.mp4`.
+
+| Plantilla             | Estructura inicial                          |
+| --------------------- | ------------------------------------------- |
+| `saas-launch`         | Promesa, interacción de producto y cierre   |
+| `product-demo`        | Dispositivo, acción y lectura del resultado |
+| `instagram-reel`      | Gancho, golpe tipográfico y firma           |
+| `corporate`           | Propósito, práctica y cierre de equipo      |
+| `technical-explainer` | Entrada, flujo y observabilidad             |
+| `logo-reveal`         | Revelado de identidad y firma               |
+
+Formatos disponibles en `--format`:
+
+| Preset       | Resolución  |
+| ------------ | ----------- |
+| `vertical`   | 1080 × 1920 |
+| `horizontal` | 1920 × 1080 |
+| `square`     | 1080 × 1080 |
+| `feed`       | 1080 × 1350 |
+| `uhd`        | 3840 × 2160 |
+
+Cada preset admite 24, 25, 30 y 60 FPS. Los márgenes están en [presets.ts](src/contracts/presets.ts) y se pueden ajustar con `safeArea`.
+
+## Incorporar una marca oficial
+
+Copia [el kit base](brands/_template/kit.json) a `brands/<id>/kit.json` y usa el mismo `id` en el archivo y la carpeta. Para Nemi, Satoru Tech o Brif parte del kit provisional correspondiente. Al recibir la identidad aprobada, actualiza audiencia, propuesta, tono, tokens, recursos y restricciones. Cambia `status` a `official` solo con esa aprobación. La demo usa el kit propio `video-factory`.
+
+Guarda logos y fuentes licenciadas en `public/brands/<id>/`. Declara cada logo en `logos` con `variant`, `file` y `alt`. Las escenas de firma buscan la variante `ink`, `paper` o `accent` según su fondo y usan la primera variante si no hay coincidencia. Conserva la fuente y el permiso de uso del logo en el registro de marca. Agrega fuentes locales como `fontFiles` y apunta `tokens.displayFont` y `tokens.monoFont` al nombre de familia elegido. Mantén los pesos y la licencia declarados. El siguiente fragmento muestra las entradas de un kit.
+
+```json
+{
+  "logos": [
+    {
+      "variant": "ink",
+      "file": "logos/firma-clara.svg",
+      "alt": "Marca aprobada"
+    }
+  ],
+  "fontFiles": [
+    {
+      "family": "Fuente de marca",
+      "file": "fuentes/Marca.woff2",
+      "weight": "200 800",
+      "license": "Licencia proporcionada por la marca"
+    }
+  ]
+}
+```
+
+Elige el kit con `--brand <id>` y ejecuta `npm run production:validate`. Manrope Variable e IBM Plex Mono se distribuyen en dependencias fijadas y se cargan localmente. Cada tipografía de terceros conserva las condiciones de su propia licencia.
+
+## Recursos y revisión
+
+Importa una grabación local y agrega la entrada que imprime el comando a `assets` en el manifest. Referencia su ID en `assetIds` de una escena de producto.
+
+```sh
+npm run production:import -- informes --asset captura --kind video --file "./grabacion.mp4" --source "Grabación autorizada del producto" --license "Uso aprobado para informes"
+```
+
+`npm run production:providers` muestra los recursos disponibles y las integraciones pendientes. `npm run production:qa -- ID` inspecciona el archivo técnico y genera un informe, fotogramas y hojas de contacto. Con Studio encendido, `npm run studio:qa` automatiza la verificación del showreel y el acceso a las muestras. `npm run production:smoke` prueba creación, importación, fuente, subtítulo y render parcial con un recurso sintético.
+
+### Higgsfield para recursos generativos
+
+Video Factory puede adquirir imágenes y clips con la CLI oficial de suscripción. Elige por escena entre recursos locales, generativos o híbridos. Cotiza los parámetros y referencias autorizados, confirma el máximo acumulado en créditos y revisa los archivos antes de incorporarlos al manifest. Remotion renderiza con los archivos locales.
+
+```sh
+npm run production:higgsfield -- account
+npm run production:higgsfield -- catalog --kind image
+npm run production:higgsfield -- live-check
+```
+
+La [guía de Higgsfield](docs/provider-integration.md#higgsfield-cli) incluye instalación, comandos, permisos de referencias, conciliación y un [plan completo](docs/examples/higgsfield-plan.json). Las verificaciones iniciales usan cotizaciones reales sin cargo y fixtures para las operaciones que requieren créditos.
+
+Antes de un uso comercial, revisa si la organización califica para la licencia gratuita de Remotion. Su página oficial indica que aplica a personas y empresas de hasta tres integrantes bajo sus condiciones. Las organizaciones que no califican requieren licencia de empresa. [Licencias y condiciones de Remotion](https://www.remotion.dev/pricing)
+
+Lee el [flujo de producción](docs/production-workflow.md), la [guía creativa](docs/creative-guidelines.md), los [estándares de calidad](docs/quality-standards.md) y la [arquitectura](docs/architecture.md) para editar o ampliar el sistema.

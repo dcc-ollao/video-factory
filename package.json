@@ -1,0 +1,52 @@
+{
+  "name": "video-factory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Estudio audiovisual programable con Remotion",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "scripts": {
+    "dev": "remotion studio src/index.ts --no-open",
+    "check": "tsc --noEmit && eslint . && tsx scripts/production.ts validate",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "render": "tsx scripts/production.ts render video-factory-showreel",
+    "production:new": "tsx scripts/production.ts new",
+    "production:validate": "tsx scripts/production.ts validate",
+    "production:preview": "tsx scripts/production.ts preview",
+    "production:render": "tsx scripts/production.ts render",
+    "production:smoke": "tsx scripts/smoke.ts",
+    "production:providers": "tsx scripts/production.ts providers",
+    "production:import": "tsx scripts/production.ts import",
+    "production:higgsfield": "tsx scripts/higgsfield.ts",
+    "production:qa": "tsx scripts/production.ts qa",
+    "assets:score": "node scripts/generate-score.mjs",
+    "studio:qa": "tsx scripts/studio-qa.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@remotion/cli": "4.0.547",
+    "@remotion/fonts": "4.0.547",
+    "@remotion/media": "4.0.547",
+    "@remotion/transitions": "4.0.547",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "remotion": "4.0.547",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.15",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.2.3",
+    "eslint": "9.39.4",
+    "playwright-core": "1.65.1",
+    "prettier": "3.10.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "3.2.6"
+  }
+}

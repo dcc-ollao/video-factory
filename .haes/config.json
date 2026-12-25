@@ -1,0 +1,5 @@
+{
+  "schema": "haes.repository.config.v1",
+  "knowledgeIndex": "docs/INDEX.md",
+  "validateKnowledgeGraph": "when-present"
+}

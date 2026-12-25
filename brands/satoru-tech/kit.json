@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "satoru-tech",
+  "status": "provisional",
+  "name": "Satoru Tech",
+  "description": "Espacio de trabajo provisional sin recursos de marca aprobados.",
+  "audience": "Por definir con el responsable de marca.",
+  "valueProposition": null,
+  "personality": ["Por definir"],
+  "tone": "Claro y directo durante el trabajo preliminar.",
+  "tokens": {
+    "ink": "#171717",
+    "paper": "#efede8",
+    "accent": "#a8612b",
+    "dim": "#79736b",
+    "displayFont": "Manrope Variable",
+    "monoFont": "IBM Plex Mono"
+  },
+  "logos": [],
+  "iconography": "Por definir. Usar elementos geométricos neutros en pruebas.",
+  "artDirection": "Prototipo de composición con tinta, papel y un color de prueba.",
+  "photography": "Usar recursos propios o con autorización documentada.",
+  "motion": "Entradas breves, pausas legibles y control por fotograma.",
+  "audio": "Por definir. Música y locución con derechos registrados.",
+  "restrictions": [
+    "Los colores neutros y las tipografías sirven solo para pruebas internas.",
+    "Incorporar identidad, afirmaciones y llamadas a la acción solo desde un kit oficial aprobado."
+  ],
+  "references": [],
+  "callsToAction": []
+}

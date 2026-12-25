@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "id": "video-factory-showreel",
+  "title": "Video Factory Showreel",
+  "brandId": "video-factory",
+  "objective": "Presentar la capacidad de Video Factory de construir piezas audiovisuales con intención tipográfica, espacial y sonora.",
+  "audience": "Equipos de producto y diseño que evalúan un estudio de motion design.",
+  "message": "Diseñamos en movimiento.",
+  "platform": "multi",
+  "format": "vertical",
+  "resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "fps": 30,
+  "durationFrames": 750,
+  "creativeDirection": "Una apertura óptica une la tipografía, la lectura de una interfaz ilustrativa y la firma del estudio. Tinta cálida, marfil y rojo señal con movimiento sujeto al corte y a la música.",
+  "references": ["Composición editorial", "Calibración óptica analógica"],
+  "storyboard": [
+    {
+      "sceneId": "apertura",
+      "intent": "Presentar el gesto central.",
+      "visual": "Titular marfil y apertura roja a gran escala.",
+      "movement": "Revelado vertical por línea y aproximación óptica.",
+      "sound": "Pulsos graves e introducción del motivo."
+    },
+    {
+      "sceneId": "ritmo",
+      "intent": "Cambiar la energía.",
+      "visual": "Campo rojo y letras negras de gran cuerpo.",
+      "movement": "Golpes tipográficos escalonados e inclinación del gesto.",
+      "sound": "Percusión seca sincopada."
+    },
+    {
+      "sceneId": "interfaz",
+      "intent": "Mostrar una interacción.",
+      "visual": "Panel de producto ilustrativo sobre papel, con gráfica y cursor.",
+      "movement": "Elevación del navegador, selección de vista y lectura de una curva.",
+      "sound": "Chasquido de selección y entrada de bajo."
+    },
+    {
+      "sceneId": "datos",
+      "intent": "Conectar visualización y significado.",
+      "visual": "Visualización radial en rojo y tres lecturas de ejemplo.",
+      "movement": "Trazos dibujados por fotograma y un contador por dato.",
+      "sound": "Pulso ascendente que resuelve en el eje óptico."
+    },
+    {
+      "sceneId": "cierre",
+      "intent": "Fijar el nombre del estudio.",
+      "visual": "Apertura centrada sobre el nombre y frase final.",
+      "movement": "Continuidad con el centro de la visualización, seguida de una pausa.",
+      "sound": "Acorde breve y cola controlada."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "apertura",
+      "kind": "title",
+      "durationFrames": 134,
+      "theme": "ink",
+      "label": "VIDEO FACTORY / SHOWREEL",
+      "headline": ["Hazlo", "visible."],
+      "copy": "Diseño audiovisual en movimiento.",
+      "assetIds": [],
+      "transition": {
+        "type": "mask",
+        "durationFrames": 12
+      }
+    },
+    {
+      "id": "ritmo",
+      "kind": "type",
+      "durationFrames": 155,
+      "theme": "accent",
+      "label": "COMPOSICIÓN / RITMO",
+      "headline": ["Forma.", "Ritmo."],
+      "copy": "Cada corte tiene un pulso.",
+      "assetIds": [],
+      "transition": {
+        "type": "slide",
+        "durationFrames": 12
+      }
+    },
+    {
+      "id": "interfaz",
+      "kind": "product",
+      "durationFrames": 188,
+      "theme": "paper",
+      "label": "PRODUCTO / DEMOSTRACIÓN",
+      "headline": ["Interfaz", "en acción."],
+      "copy": "El detalle cuenta la historia.",
+      "assetIds": [],
+      "display": "browser",
+      "metrics": [
+        {
+          "label": "Flujo",
+          "value": 84,
+          "unit": "%"
+        }
+      ],
+      "transition": {
+        "type": "wipe",
+        "durationFrames": 14
+      }
+    },
+    {
+      "id": "datos",
+      "kind": "data",
+      "durationFrames": 169,
+      "theme": "ink",
+      "label": "DATOS / EJEMPLO ILUSTRATIVO",
+      "headline": ["La señal", "toma forma."],
+      "assetIds": [],
+      "metrics": [
+        {
+          "label": "Flujo",
+          "value": 84,
+          "unit": "%"
+        },
+        {
+          "label": "Pulso",
+          "value": 57,
+          "unit": "%"
+        },
+        {
+          "label": "Apertura",
+          "value": 72,
+          "unit": "%"
+        }
+      ],
+      "transition": {
+        "type": "match-cut",
+        "durationFrames": 12
+      }
+    },
+    {
+      "id": "cierre",
+      "kind": "end",
+      "durationFrames": 154,
+      "theme": "ink",
+      "label": "ESTUDIO DE MOTION DESIGN",
+      "headline": ["VIDEO", "FACTORY"],
+      "copy": "Diseñamos en movimiento.",
+      "assetIds": []
+    }
+  ],
+  "assets": [
+    {
+      "id": "score",
+      "kind": "audio",
+      "file": "score.mp3",
+      "provenance": {
+        "provider": "local",
+        "source": "Síntesis original en scripts/generate-score.mjs",
+        "license": "Obra original creada para la demostración de Video Factory",
+        "parameters": {
+          "seed": 271,
+          "fps": 30,
+          "seconds": 25,
+          "sampleRate": 48000
+        }
+      }
+    }
+  ],
+  "audio": [
+    {
+      "assetId": "score",
+      "fromFrame": 0,
+      "durationFrames": 750,
+      "volume": 0.92
+    }
+  ],
+  "narration": null,
+  "captions": [],
+  "budget": {
+    "currency": "USD",
+    "maxCents": 0
+  },
+  "restrictions": [
+    "Gráficos originales y datos ilustrativos identificados.",
+    "Lectura legible en móvil.",
+    "Render local."
+  ],
+  "acceptanceCriteria": [
+    "MP4 H.264 vertical de 25 segundos a 30 FPS con pista sonora original.",
+    "Revisión visual de los cinco segmentos y los cuatro solapamientos.",
+    "No se usan identidades de terceros."
+  ],
+  "state": "preview"
+}

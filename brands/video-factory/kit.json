@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "video-factory",
+  "status": "demo",
+  "name": "Video Factory",
+  "description": "Identidad original del estudio de demostración de Video Factory.",
+  "audience": "Equipos de producto y diseño que producen piezas audiovisuales.",
+  "valueProposition": "Componer y editar motion graphics de forma reproducible.",
+  "personality": ["Editorial", "Experimental", "Precisa"],
+  "tone": "Frases breves, activas y orientadas a la imagen.",
+  "tokens": {
+    "ink": "#171918",
+    "paper": "#f1ebe0",
+    "accent": "#f05a42",
+    "dim": "#8b8e85",
+    "displayFont": "Manrope Variable",
+    "monoFont": "IBM Plex Mono"
+  },
+  "logos": [],
+  "iconography": "Apertura de cuatro brazos. Trazos finos y ejes de medición.",
+  "artDirection": "Tinta cálida, papel marfil y rojo señal. Construcción tipográfica alrededor de un eje óptico.",
+  "photography": "Abstracción vectorial original. Interfaces construidas para la demostración.",
+  "motion": "Encuadres lentos, revelados por corte, continuidad espacial entre óptica, datos y cierre.",
+  "audio": "Síntesis rítmica original con capas secas, pulsos cortos y un cierre armónico.",
+  "restrictions": [
+    "Identificar las interfaces y métricas ilustrativas dentro de la pieza."
+  ],
+  "references": ["Composición editorial", "Calibración óptica analógica"],
+  "callsToAction": []
+}

@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "id": "nemi-tu-tiempo",
+  "title": "Nemi · Tu tiempo también cuenta",
+  "brandId": "nemi",
+  "objective": "Presentar a profesionales independientes una manera de organizar las reservas y explicar el rol del abono previo y los recordatorios de Nemi.",
+  "audience": "Dentistas y otros profesionales de salud independientes en Chile.",
+  "message": "Tu tiempo también cuenta. Organiza tus horas con reservas en línea, abono previo y recordatorios.",
+  "platform": "instagram",
+  "format": "vertical",
+  "resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "fps": 30,
+  "durationFrames": 720,
+  "creativeDirection": "Reel cinematográfico de luz cálida y verde salvia. Dos fotografías de Higgsfield, animadas en Remotion, enlazan el sillón vacío con la mirada de la profesional. La agenda de Nemi muestra el producto y el cierre vuelve a la calma de la consulta.",
+  "references": [
+    "https://nemi.cl/",
+    "https://nemi.cl/assets/agenda-LzvaCWM_.webp",
+    "Dirección Serene Clinical del frontend de Nemi"
+  ],
+  "storyboard": [
+    {
+      "sceneId": "ausencia",
+      "intent": "Reconocer una hora que se perdió.",
+      "visual": "Sillón dental preparado y vacío, con luz lateral. Titular en dos líneas.",
+      "movement": "Acercamiento lento con capas de pared, sillón y primer plano.",
+      "sound": "Pulso de reloj y ambiente tenue."
+    },
+    {
+      "sceneId": "mirada",
+      "intent": "Mostrar a quién le cuesta esa ausencia.",
+      "visual": "Perfil de la profesional en la misma consulta. La mirada cae hacia el sillón vacío.",
+      "movement": "Desplazamiento lateral con planos separados por máscara y énfasis en la mirada.",
+      "sound": "Entra la primera nota de piano."
+    },
+    {
+      "sceneId": "agenda",
+      "intent": "Presentar la reserva en línea y la agenda real.",
+      "visual": "Calendario oficial con nombres de demostración. Aparece encuadrado en un plano de producto.",
+      "movement": "Correspondencia de borde y acercamiento a los tres bloques visibles.",
+      "sound": "Pulso cálido y clic suave."
+    },
+    {
+      "sceneId": "abono",
+      "intent": "Explicar el abono previo como configuración de la reserva.",
+      "visual": "Diagrama editorial de elección de hora y abono. No representa una transacción ejecutada.",
+      "movement": "La línea de agenda se transforma en el recorrido de reserva.",
+      "sound": "Acento más corto en el cambio de concepto."
+    },
+    {
+      "sceneId": "recordatorio",
+      "intent": "Mostrar el apoyo automático sin prometer asistencia.",
+      "visual": "Composición tipográfica con señal de recordatorio, WhatsApp y correo.",
+      "movement": "Pulso que viaja y se asienta, con pausa para leer.",
+      "sound": "Nota brillante sobre el ritmo."
+    },
+    {
+      "sceneId": "cierre",
+      "intent": "Fijar la marca y ofrecer un siguiente paso.",
+      "visual": "Wordmark oficial, motivo de tiempo, invitación y dominio.",
+      "movement": "Entrada suave y estabilidad final.",
+      "sound": "Resolución armónica con cola corta."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "ausencia",
+      "kind": "title",
+      "durationFrames": 96,
+      "theme": "ink",
+      "headline": ["Otra hora", "sin paciente."],
+      "assetIds": ["placa-sillon"],
+      "transition": {
+        "type": "mask",
+        "durationFrames": 8
+      }
+    },
+    {
+      "id": "mirada",
+      "kind": "type",
+      "durationFrames": 120,
+      "theme": "ink",
+      "headline": ["Tu tiempo", "también cuenta."],
+      "assetIds": ["placa-retrato"],
+      "transition": {
+        "type": "match-cut",
+        "durationFrames": 10
+      }
+    },
+    {
+      "id": "agenda",
+      "kind": "product",
+      "durationFrames": 154,
+      "theme": "paper",
+      "label": "Agenda de Nemi",
+      "headline": ["Reserva", "en línea."],
+      "copy": "Tus horas, en un solo lugar.",
+      "assetIds": ["agenda-ui"],
+      "transition": {
+        "type": "wipe",
+        "durationFrames": 8
+      }
+    },
+    {
+      "id": "abono",
+      "kind": "type",
+      "durationFrames": 140,
+      "theme": "ink",
+      "headline": ["Pago", "anticipado."],
+      "copy": "Un abono al reservar, cuando el cobro está habilitado.",
+      "assetIds": [],
+      "transition": {
+        "type": "mask",
+        "durationFrames": 8
+      }
+    },
+    {
+      "id": "recordatorio",
+      "kind": "type",
+      "durationFrames": 132,
+      "theme": "paper",
+      "headline": ["Recordatorios", "automáticos."],
+      "copy": "Por WhatsApp y correo.",
+      "assetIds": []
+    },
+    {
+      "id": "cierre",
+      "kind": "end",
+      "durationFrames": 112,
+      "theme": "paper",
+      "headline": ["Conoce Nemi"],
+      "copy": "nemi.cl",
+      "assetIds": []
+    }
+  ],
+  "assets": [
+    {
+      "id": "agenda-ui",
+      "kind": "image",
+      "file": "agenda.webp",
+      "provenance": {
+        "provider": "local",
+        "source": "Nemi, captura oficial publicada en https://nemi.cl/assets/agenda-LzvaCWM_.webp",
+        "license": "Material oficial de Nemi solicitado para esta producción. Vista de producto con datos de demostración."
+      }
+    },
+    {
+      "id": "pulso-score",
+      "kind": "audio",
+      "file": "pulso-score.mp3",
+      "provenance": {
+        "provider": "local",
+        "source": "Síntesis original reproducible en productions/nemi-tu-tiempo/score.mjs",
+        "license": "Pista original creada para esta producción. Sin grabaciones de terceros."
+      }
+    },
+    {
+      "id": "placa-sillon",
+      "kind": "image",
+      "file": "higgsfield/placa-sillon-8ece6db1-598c-4c23-b312-aea102092851.png",
+      "provenance": {
+        "provider": "higgsfield",
+        "source": "Higgsfield CLI, trabajo 8ece6db1-598c-4c23-b312-aea102092851",
+        "license": "Salida generada desde texto para Nemi. Uso comercial contemplado en la sección 4.4 de https://higgsfield.ai/terms-of-use-agreement.",
+        "model": "seedream_5_0_flash",
+        "generation": {
+          "jobId": "8ece6db1-598c-4c23-b312-aea102092851",
+          "sha256": "00280fba74e927122619954f0610e69f8bbf29179ca5cff87024a9badfd2b02d",
+          "review": "approved",
+          "confirmedCredits": null
+        }
+      }
+    },
+    {
+      "id": "placa-retrato",
+      "kind": "image",
+      "file": "higgsfield/placa-retrato-be437d45-00ae-4af8-bcf0-d45cff182395.png",
+      "provenance": {
+        "provider": "higgsfield",
+        "source": "Higgsfield CLI, trabajo be437d45-00ae-4af8-bcf0-d45cff182395",
+        "license": "Salida generada desde texto para Nemi. Uso comercial contemplado en la sección 4.4 de https://higgsfield.ai/terms-of-use-agreement.",
+        "model": "seedream_5_0_flash",
+        "generation": {
+          "jobId": "be437d45-00ae-4af8-bcf0-d45cff182395",
+          "sha256": "f2c24b4eceeeed698582c505ff4be347e17debc976f89c0c3f638205c3a400ab",
+          "review": "approved",
+          "confirmedCredits": null
+        }
+      }
+    }
+  ],
+  "audio": [
+    {
+      "assetId": "pulso-score",
+      "fromFrame": 0,
+      "durationFrames": 720,
+      "volume": 1
+    }
+  ],
+  "narration": null,
+  "captions": [],
+  "budget": {
+    "currency": "USD",
+    "maxCents": 0
+  },
+  "restrictions": [
+    "Corte para revisión de Nemi. Confirma disponibilidad del cobro en el entorno de publicación.",
+    "Sin narración, sin datos de pacientes y sin pago simulado presentado como realizado.",
+    "Alternativa A autorizada hasta 2 créditos de Higgsfield. Fotos generativas y animación en Remotion."
+  ],
+  "acceptanceCriteria": [
+    "Reel de 24 s, 1080 × 1920, 30 FPS. Mensaje entendible sin audio.",
+    "Escenas emocionales, agenda real con datos de demostración, abono y recordatorios, logo oficial y CTA.",
+    "Dos fotos generativas revisadas e incorporadas como archivos locales con procedencia. Gasto dentro del límite de 2 créditos."
+  ],
+  "state": "preview",
+  "safeArea": {
+    "top": 170,
+    "right": 120,
+    "bottom": 280,
+    "left": 90
+  }
+}

@@ -1,0 +1,112 @@
+# Integración de proveedores
+
+`npm run production:providers` lista el estado local. El montaje y el render leen archivos con procedencia desde disco. El presupuesto externo del flujo local es cero.
+
+| Proveedor                     | Estado    | Preparación                                                      |
+| ----------------------------- | --------- | ---------------------------------------------------------------- |
+| Local y grabaciones aportadas | Operativo | Archivo local, permiso y fuente anotados                         |
+| Higgsfield                    | Opcional  | CLI oficial de suscripción, plan, saldo y aprobación en créditos |
+| fal.ai                        | Pendiente | Cuenta, modelo, costo y credencial aprobados                     |
+| ElevenLabs                    | Pendiente | Cuenta, modelo, consentimiento de voz y licencia                 |
+| ComfyUI                       | Pendiente | Servidor, modelos, workflow y licencias autorizados              |
+
+`production:import` incorpora un archivo local al namespace de la producción sin sobrescribir un homónimo. Imprime una entrada con origen y licencia. Completa su ID en `assets` y en escena, `audio` o `narration.track`. Revisa códec, encuadre y duración en la previsualización. Para una captura real, usa un entorno autorizado y evita datos de cliente innecesarios.
+
+Para futuras cotizaciones en USD, el máximo vigente queda en el manifest. Higgsfield usa un límite acumulado en créditos de la suscripción por producción y workspace. Las credenciales se manejan fuera del repositorio.
+
+## Higgsfield CLI
+
+En Windows y macOS instala `npm install -g @higgsfield/cli@1.2.2`. En Windows la integración localiza el ejecutable incluido con npm y lo inicia directamente. Para otra instalación, configura `VIDEO_FACTORY_HIGGSFIELD_BIN` con la ruta absoluta al binario nativo. Windows fue verificado. La ejecución en macOS queda pendiente. La CLI usa la sesión de la suscripción y los créditos del workspace. El acceso Unlimited de la web sigue su propia política. [Instalación oficial](https://higgsfield.ai/cli) · [Facturación y comandos](https://higgsfield.ai/blog/higgsfield-cli)
+
+Usa `higgsfield auth login` si falta sesión o caducó. Elige un workspace autorizado con `higgsfield workspace list` y `higgsfield workspace set ID_DEL_WORKSPACE`. El comando del proyecto muestra la huella del workspace y el saldo sin devolver el ID original ni el correo. El adaptador fija el workspace de cada consulta, cotización y envío.
+
+```sh
+npm run production:higgsfield -- account
+npm run production:higgsfield -- catalog --kind video
+npm run production:higgsfield -- model seedance_2_5
+npm run production:higgsfield -- live-check
+```
+
+En PowerShell usa `npm.cmd` en los ejemplos con argumentos después de `--`. El 25 de noviembre de 2026, `live-check` verificó CLI 1.2.2, sesión Plus, 124 modelos y cotizaciones públicas de 0,15 créditos para `z_image` y 35 para `seedance_2_5` a 5 s, 720p y 9:16. El saldo se mantuvo, con cero envíos y cargas. Los precios y el catálogo varían por fecha y cuenta. El adaptador aproxima el saldo del workspace hacia abajo a seis decimales para absorber el ruido de representación.
+
+### Dirección y plan por escena
+
+Parte del storyboard y elige `local` para capturas, texto, métricas o animación propia, `generative` para una placa o clip generado, o `hybrid` si el recurso se combina con una capa local descrita en `localLayer`. Define intención, técnica, continuidad, cámara cuando aplique, encuadre, duración y revisión. Crea `productions/ID/higgsfield-plan.json` con una decisión por escena. El montaje admite un recurso visual por escena. Las variantes usan un intento explícito tras revisar la primera entrega.
+
+| Intención                                 | Decisión de dirección y comprobación                                                                                                                                                                     |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cine, cámara y B-roll                     | Compara Cinema Studio, Seedance, Kling y Veo en el catálogo vigente. Comprueba duración, encuadre, ritmo, resolución y sonido. Usa controles declarados de cámara o describe el movimiento en el prompt. |
+| Fotografía publicitaria, producto y fondo | Explora GPT Image, Nano Banana o variantes fotográficas. Comprueba luz, proporción, continuidad de color y fidelidad del producto. Conserva texto de marca y capturas de interfaz en el montaje.         |
+| Personaje recurrente                      | Elige una referencia autorizada o un Soul ID existente con permiso. Comprueba vestuario, ángulo, luz y continuidad de identidad.                                                                         |
+| Imagen a video                            | Parte de un fotograma autorizado. Comprueba rol `start_image`, modo, duración y audio. Seedance 2.5 usa `omni_reference` para una imagen inicial.                                                        |
+
+Elige el ID vigente con `catalog` y valida parámetros, valores, defaults y reglas con `model` y `quote`. Los parámetros fuera del flujo visual, la generación en lote, el entrenamiento de un Soul nuevo y las cotizaciones sin importe numérico quedan fuera de este adaptador. El registro guarda los parámetros efectivos calculados desde el esquema y la solicitud cotizada y enviada.
+
+Crea una producción `demo-hibrida` con la plantilla `product-demo` y copia el [plan de ejemplo](examples/higgsfield-plan.json) a `productions/demo-hibrida/higgsfield-plan.json`. Antes de cotizar valida el permiso del prompt y registra el responsable y la autorización en `promptAuthorization`. Usa referencias de evidencia sin credenciales ni material privado innecesario.
+
+### Referencias y presupuesto
+
+Para un medio ya alojado, anota el rol, UUID exacto y `authorization` con `workspace` (huella de `account`), `by` y `evidence`. Los roles posibles son `image_references`, `video_references`, `audio_references`, `start_image`, `end_image` y `custom_reference_id` para Soul. El esquema indica cuáles acepta el modelo. Para un archivo local, obtén permiso sobre los bytes, finalidad y workspace exactos antes de usar `higgsfield upload create RUTA` por separado. Registra el UUID que resulte y su autorización. El adaptador acepta UUIDs existentes porque la CLI oficial sube archivos automáticamente al usar rutas incluso durante una cotización. [Referencias en la CLI](https://github.com/higgsfield-ai/skills/blob/main/higgsfield-generate/references/media-inputs.md)
+
+```sh
+npm run production:higgsfield -- plan demo-hibrida
+npm run production:higgsfield -- quote demo-hibrida
+```
+
+`plan` valida con archivos locales. `quote` presenta estimado por recurso, total, saldo, compromisos previos y huella de cotización. Confirma con el responsable el plan exacto, workspace, referencias y máximo acumulado en créditos. El límite puede financiar solo parte del plan. Sustituye los marcadores por la autorización recibida.
+
+```sh
+npm run production:higgsfield -- approve demo-hibrida --quote SHA256_COTIZACION --max-credits LIMITE --by RESPONSABLE --evidence REGISTRO
+npm run production:higgsfield -- submit demo-hibrida placa-luz --approval SHA256_APROBACION
+npm run production:higgsfield -- ledger demo-hibrida
+```
+
+`submit` revalida esquema, precio y saldo. El límite incluye los intentos acumulados de la producción en ese workspace, también tras editar el plan. Se protege como mínimo la reserva inicial de cada intento, o el costo documentado si es mayor. Un fallo terminal confirmado con `status` o un rechazo registrado con `review` admite un nuevo envío con `--retry ID_INTENTO`, aprobación vigente y saldo.
+
+### Seguimiento y conciliación
+
+```sh
+npm run production:higgsfield -- status demo-hibrida ID_INTENTO
+npm run production:higgsfield -- recover demo-hibrida ID_INTENTO --job UUID_TRABAJO --by OPERADOR --evidence REGISTRO
+npm run production:higgsfield -- record-charge demo-hibrida ID_INTENTO --job UUID_TRABAJO --credits COSTO --transaction ID_RECIBO --by OPERADOR --evidence REGISTRO
+```
+
+Con una respuesta de creación perdida, conserva la reserva y detén los envíos. `recover` exige un trabajo cuyo modelo, parámetros y ventana temporal coincidan con el intento. Cuando el proveedor no devuelve parámetros comparables, la conciliación queda pendiente. La fecha, el modelo o una diferencia de saldo por sí solos no identifican un trabajo o un cargo.
+
+Los movimientos ordinarios de la CLI no prueban la relación exacta con un trabajo. `record-charge` registra un recibo auditado por el operador con el ID del trabajo, ID del recibo, importe y referencia privada de evidencia. Si el trabajo está en estado terminal y el recibo certifica una liquidación ya reflejada en el saldo, el operador puede pasar `--settled` para liberar esa reserva del saldo actual. El límite de la producción sigue contando el compromiso histórico. La conciliación automática requiere una fuente fiable de cargos por trabajo.
+
+El ledger vive en `~/.video-factory/higgsfield/HUELLA/ledger.json` y el bloqueo de proceso en `lock/`. Mantén el mismo perfil y equipo entre producciones. Tras un cierre abrupto, confirma que no quedaron procesos de Video Factory ni un subproceso de Higgsfield activo. El responsable puede retirar solo el directorio vacío del bloqueo, conservando el ledger, y conciliar los intentos reservados o desconocidos antes de continuar. El límite cubre procesos de Video Factory del mismo perfil y equipo. El proveedor puede cobrar actividad de otros clientes y cambiar el precio entre lectura y envío. La CLI no ofrece un tope atómico ni una clave de idempotencia verificada.
+
+### Revisión, importación y render
+
+```sh
+npm run production:higgsfield -- stage demo-hibrida ID_INTENTO
+npm run production:higgsfield -- review demo-hibrida ID_INTENTO --decision approved --sha256 SHA256_DESCARGA --by REVISOR --notes "Composición y derechos verificados"
+npm run production:higgsfield -- import demo-hibrida ID_INTENTO --attach
+npm run production:validate -- demo-hibrida
+npm run production:preview -- demo-hibrida --scene demo
+```
+
+`stage` obtiene la URL vigente, descarga en el área privada de revisión y comprueba bytes, formato y códec con FFprobe y FFmpeg. Acepta PNG, JPEG, WebP y MP4 H.264 hasta 512 MiB desde CDN HTTPS admitidos. Abre el archivo local, revisa imagen, continuidad, movimiento y derechos. Registra `approved` o `rejected` con el SHA-256 de los bytes revisados. Si el enlace expiró y no hay descarga, consulta con el responsable del workspace y conserva el trabajo y la reserva.
+
+`import` comprueba la huella, copia a `public/productions/ID/higgsfield/` y actualiza `assets` de forma atómica. `--attach` asocia una escena disponible y exige duración suficiente. Evita editar el manifest mientras corre la importación. El registro `productions/ID/higgsfield-private/<asset.file>.json` conserva prompt, referencias, parámetros, licencia, ID, revisión y costo documentado. El manifest guarda el ID de trabajo, checksum y metadatos de procedencia. El plan, la procedencia privada y las descargas quedan fuera de Git. Conserva un respaldo de la carpeta de medios junto al manifest y restaura sus mismas rutas relativas para reproducir la pieza en otro equipo. Remotion funciona con el recurso local sin sesión, clave ni URL de descarga.
+
+Para cotizar un recurso nuevo usa un ID libre en el manifest. Si la producción ya tiene el resultado admitido, incorpora su reutilización como decisión local en el siguiente plan.
+
+### Skills oficiales
+
+Verificadas en Codex las nueve skills instaladas en versión 0.14.0. `npx skills add higgsfield-ai/skills` es la ruta oficial. Claude Code puede usar el plugin del mismo repositorio. Usa las guías para elegir técnicas y consultar modelos. El envío de una producción pasa por el plan y límite de Video Factory. [Instalación de skills](https://github.com/higgsfield-ai/skills/blob/main/INSTALL.md)
+
+| Skill                                                                                                            | Ámbito                                          |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| [higgsfield-generate](https://github.com/higgsfield-ai/skills/tree/main/higgsfield-generate)                     | Catálogo, prompts y referencias para generar.   |
+| [higgsfield-soul-id](https://github.com/higgsfield-ai/skills/tree/main/higgsfield-soul-id)                       | Identidades y Soul IDs reutilizables.           |
+| [higgsfield-product-photoshoot](https://github.com/higgsfield-ai/skills/tree/main/higgsfield-product-photoshoot) | Fotografía comercial y modos de toma.           |
+| [higgsfield-brandkit](https://github.com/higgsfield-ai/skills/tree/main/higgsfield-brandkit)                     | Sistemas y materiales de identidad.             |
+| [higgsfield-marketplace-cards](https://github.com/higgsfield-ai/skills/tree/main/higgsfield-marketplace-cards)   | Visuales comerciales de catálogo.               |
+| [higgsfield-faceless-video](https://github.com/higgsfield-ai/skills/tree/main/higgsfield-faceless-video)         | Piezas narradas sin presentador.                |
+| [higgsfield-video-explainer](https://github.com/higgsfield-ai/skills/tree/main/higgsfield-video-explainer)       | Entrada de compatibilidad de video explicativo. |
+| [higgsfield-youtube-thumbnail](https://github.com/higgsfield-ai/skills/tree/main/higgsfield-youtube-thumbnail)   | Miniaturas y portadas.                          |
+| [higgsfield-websites](https://github.com/higgsfield-ai/skills/tree/main/higgsfield-websites)                     | Sitios y aplicaciones.                          |
+
+La validación inicial usa operaciones reales sin cargo y fixtures de envío, recuperación, recibos y video local. El primer envío real y su conciliación esperan presupuesto específico aprobado.
