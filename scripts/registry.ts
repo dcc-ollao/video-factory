@@ -19,6 +19,7 @@ import {
   productionAssetDirectory,
   verifyLocalFile,
 } from "../providers/local";
+import { probeAsset } from "../providers/probe";
 
 function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
@@ -47,16 +48,14 @@ export function readProduction(id: string): Production {
   );
   if (brand.status === "template")
     throw new Error("Selecciona un kit de marca, no el kit base.");
-  for (const { file, provenance } of production.assets) {
-    verifyLocalFile(productionAssetDirectory(id), file);
-    if (
-      provenance.generation &&
-      provenance.generation.sha256 !==
-        localFileDigest(join(productionAssetDirectory(id), file))
-    )
-      throw new Error(
-        `El recurso Higgsfield ${file} cambió después de su revisión.`,
-      );
+  for (const { file, kind, provenance } of production.assets) {
+    const folder = productionAssetDirectory(id);
+    verifyLocalFile(folder, file);
+    const path = join(folder, file);
+    const expected = provenance.generation?.sha256 ?? provenance.sha256;
+    if (expected && expected !== localFileDigest(path))
+      throw new Error(`El recurso ${file} cambió después de su revisión.`);
+    probeAsset(path, kind);
   }
   return production;
 }
@@ -71,14 +70,7 @@ function foldersWith(root: string, name: string) {
     .sort();
 }
 
-export function validateRegistry(id?: string) {
-  if (id) {
-    const production = readProduction(id);
-    console.log(
-      `Válida: ${id} · ${production.format} · ${production.durationFrames} fotogramas.`,
-    );
-    return;
-  }
+export function validateRegistry() {
   const productions = foldersWith("productions", "manifest.json");
   const brands = foldersWith("brands", "kit.json");
   brands.forEach(readBrand);

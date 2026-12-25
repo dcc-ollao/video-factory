@@ -470,6 +470,7 @@ function TypeBlock({
     <div style={{ position: "absolute", left: 0, right: 0, ...style }}>
       <h1
         data-vf-text
+        data-vf-safe
         style={{
           fontFamily: brandFont(brand, "display"),
           fontSize: size,
@@ -485,6 +486,7 @@ function TypeBlock({
           return (
             <span
               key={index}
+              data-vf-fit="line"
               style={{
                 display: "block",
                 overflow: "hidden",
@@ -508,6 +510,8 @@ function TypeBlock({
       {copy && scene.copy && (
         <p
           data-vf-text
+          data-vf-safe
+          data-vf-fit
           style={{
             fontFamily: brandFont(brand, "mono"),
             fontSize: 38,
@@ -920,6 +924,8 @@ function Signature({ frame, ...props }: SceneProps & { frame: number }) {
         {scene.copy && (
           <div
             data-vf-text
+            data-vf-safe
+            data-vf-fit
             style={{
               position: "absolute",
               top: 974,
@@ -1056,6 +1062,8 @@ function SupportingCopy({
   return (
     <div
       data-vf-text
+      data-vf-safe
+      data-vf-fit
       style={{
         position: "absolute",
         top,

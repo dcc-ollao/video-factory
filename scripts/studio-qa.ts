@@ -1,14 +1,21 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { chromium, type Page } from "playwright-core";
+import type { Page } from "playwright-core";
 import { templateNames } from "../src/contracts/schemas";
 import {
   getReviewFrames,
   templateCompositionId,
 } from "../src/contracts/timeline";
 import { instantiateTemplate } from "../templates/catalog";
-import { readBrand, readProduction } from "./registry";
+import {
+  openBrowser,
+  inspectLayout,
+  layoutCoverage,
+  type LayoutSample,
+} from "./layout";
+import { withRun, describeFile } from "./runs";
+import { readBrand } from "./registry";
 
 const fileDirectory = join("output", "evidence");
 const isLocal = (origin: string) =>
@@ -38,40 +45,6 @@ async function seek(page: Page, frame: number) {
   await page.locator(`[data-vf-frame="${frame}"]`).waitFor();
 }
 
-async function inspect(page: Page) {
-  return page.locator("[data-vf-frame]").evaluate((preview) => {
-    const issues: string[] = [];
-    for (const element of preview.querySelectorAll<HTMLElement>(
-      "[data-vf-safe]",
-    )) {
-      const area =
-        element.closest<HTMLElement>("[data-vf-safe-area]") ?? preview;
-      const box = element.getBoundingClientRect();
-      const safe = area.getBoundingClientRect();
-      const tolerance = 1;
-      if (
-        box.left < safe.left - tolerance ||
-        box.right > safe.right + tolerance ||
-        box.top < safe.top - tolerance ||
-        box.bottom > safe.bottom + tolerance
-      ) {
-        issues.push(`Fuera de área segura: ${element.textContent?.trim()}`);
-      }
-    }
-    for (const element of preview.querySelectorAll<HTMLElement>(
-      "[data-vf-fit]",
-    )) {
-      if (element.scrollWidth > element.clientWidth + 2)
-        issues.push(`Desborde horizontal: ${element.textContent?.trim()}`);
-    }
-    return {
-      markedElements: preview.querySelectorAll("[data-vf-safe], [data-vf-fit]")
-        .length,
-      issues,
-    };
-  });
-}
-
 async function main() {
   const { values } = parseArgs({
     options: {
@@ -82,91 +55,120 @@ async function main() {
   const base = new URL(values.url);
   if (!isLocal(base.href) || !["http:", "https:"].includes(base.protocol))
     throw new Error("Usa una URL local de Remotion Studio.");
-  const production = readProduction(values.production);
-  const demo = readBrand("video-factory");
-  const browser = await chromium.launch({
-    ...(process.env.VF_CHROME_PATH
-      ? { executablePath: process.env.VF_CHROME_PATH }
-      : { channel: process.platform === "win32" ? "msedge" : "chrome" }),
-  });
-  mkdirSync(fileDirectory, { recursive: true });
-  try {
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 1000 },
-    });
-    page.setDefaultTimeout(8_000);
-    const errors: string[] = [];
-    const blocked = new Set<string>();
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/*", async (route) => {
-      const url = new URL(route.request().url());
-      if (["http:", "https:"].includes(url.protocol) && !isLocal(url.href)) {
-        blocked.add(url.origin);
-        await route.abort();
-      } else await route.continue();
-    });
+  await withRun(
+    values.production,
+    "studio",
+    true,
+    async (production, run, folder) => {
+      const demo = readBrand("video-factory");
+      const browser = await openBrowser();
+      mkdirSync(fileDirectory, { recursive: true });
+      try {
+        const page = await browser.newPage({
+          viewport: { width: 1440, height: 1000 },
+        });
+        page.setDefaultTimeout(8_000);
+        const errors: string[] = [];
+        const blocked = new Set<string>();
+        page.on("pageerror", (error) => errors.push(error.message));
+        await page.route("**/*", async (route) => {
+          const url = new URL(route.request().url());
+          if (
+            ["http:", "https:"].includes(url.protocol) &&
+            !isLocal(url.href)
+          ) {
+            blocked.add(url.origin);
+            if (
+              ["image", "font", "media"].includes(
+                route.request().resourceType(),
+              )
+            )
+              errors.push(`Recurso externo bloqueado en ${url.origin}.`);
+            await route.abort();
+          } else await route.continue();
+        });
 
-    await goTo(page, base, production.id);
-    if (production.durationFrames > 1) {
-      await page
-        .getByRole("button", { name: "Go forward 1 frame", exact: true })
-        .click();
-      await page.locator('[data-vf-frame="1"]').waitFor();
-    }
-    const sampled: {
-      id: string;
-      frame: number;
-      markedElements: number;
-      issues: string[];
-    }[] = [];
-    const sample = async (id: string, frame: number) => {
-      await seek(page, frame);
-      sampled.push({ id, frame, ...(await inspect(page)) });
-    };
-    for (const frame of getReviewFrames(production))
-      await sample(production.id, frame);
-    await seek(
-      page,
-      Math.min(production.durationFrames - 1, Math.round(production.fps * 2.4)),
-    );
-    await page.screenshot({
-      path: join(fileDirectory, `studio-${production.id}.png`),
-    });
-    for (const template of templateNames) {
-      const example = instantiateTemplate({
-        id: `example-${template}`,
-        template,
-        brand: demo,
-      });
-      const id = templateCompositionId(template);
-      await goTo(page, base, id);
-      for (const frame of getReviewFrames(example)) await sample(id, frame);
-    }
-    const findings = sampled.flatMap((sample) =>
-      sample.issues.map((issue) => `${sample.id} @ ${sample.frame} — ${issue}`),
-    );
-    writeFileSync(
-      join(fileDirectory, "studio-layout.json"),
-      JSON.stringify(
-        {
-          production: production.id,
-          sampled,
-          errors,
-          blockedOrigins: [...blocked],
-        },
-        null,
-        2,
-      ),
-    );
-    if (errors.length || findings.length)
-      throw new Error([...errors, ...findings].join("\n"));
-    console.log(
-      `Studio OK · avance a un fotograma · ${sampled.length} muestras de composición · cero errores de página o desbordes en elementos marcados.`,
-    );
-    console.log(`Evidencia: ${join(fileDirectory, "studio-layout.json")}`);
-  } finally {
-    await browser.close();
-  }
+        await goTo(page, base, production.id);
+        await page.locator(`[data-vf-production="${production.id}"]`).waitFor();
+        run.parameters = { chromium: browser.version(), viewport: "1440x1000" };
+        if (production.durationFrames > 1) {
+          await page
+            .getByRole("button", { name: "Go forward 1 frame", exact: true })
+            .click();
+          await page.locator('[data-vf-frame="1"]').waitFor();
+        }
+        const sampled: LayoutSample[] = [];
+        const coverage: ReturnType<typeof layoutCoverage>[] = [];
+        const sample = async (id: string, frame: number) => {
+          await seek(page, frame);
+          sampled.push({ id, frame, ...(await inspectLayout(page)) });
+        };
+        for (const frame of getReviewFrames(production))
+          await sample(production.id, frame);
+        coverage.push(layoutCoverage(production, production.id, sampled));
+        await seek(
+          page,
+          Math.min(
+            production.durationFrames - 1,
+            Math.round(production.fps * 2.4),
+          ),
+        );
+        await page.screenshot({
+          path: join(folder, "studio.png"),
+        });
+        copyFileSync(
+          join(folder, "studio.png"),
+          join(fileDirectory, `studio-${production.id}.png`),
+        );
+        for (const template of templateNames) {
+          const example = instantiateTemplate({
+            id: `example-${template}`,
+            template,
+            brand: demo,
+          });
+          const id = templateCompositionId(template);
+          await goTo(page, base, id);
+          for (const frame of getReviewFrames(example)) await sample(id, frame);
+          coverage.push(layoutCoverage(example, id, sampled));
+        }
+        const findings = sampled.flatMap((sample) =>
+          sample.issues.map(
+            (issue) => `${sample.id} @ ${sample.frame} — ${issue}`,
+          ),
+        );
+        findings.push(...coverage.flatMap((item) => item.issues));
+        const path = join(folder, "studio-layout.json");
+        writeFileSync(
+          path,
+          JSON.stringify(
+            {
+              production: production.id,
+              runId: run.runId,
+              version: run.version,
+              sampled,
+              coverage,
+              findings,
+              result: errors.length || findings.length ? "failed" : "passed",
+              errors,
+              blockedOrigins: [...blocked],
+            },
+            null,
+            2,
+          ),
+        );
+        run.artifact = describeFile(path);
+        copyFileSync(path, join(fileDirectory, "studio-layout.json"));
+        if (errors.length || findings.length)
+          throw new Error([...errors, ...findings].join("\n"));
+        console.log(
+          `Studio OK · avance a un fotograma · ${sampled.length} muestras de composición · cero errores de página o desbordes en elementos marcados.`,
+        );
+        console.log(`Evidencia: ${path}`);
+      } finally {
+        await browser.close();
+      }
+    },
+  );
 }
 
 main().catch((error: unknown) => {

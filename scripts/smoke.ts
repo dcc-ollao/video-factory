@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { localFileDigest } from "../providers/local";
 import { capture, run } from "./processes";
 import { readBrand } from "./registry";
 import { productionSchema } from "../src/contracts/schemas";
@@ -130,6 +131,7 @@ try {
     file: clipName,
     provenance: {
       provider: "local",
+      sha256: localFileDigest(clip),
       source: "Patrón sintético de FFmpeg",
       license: "Fixture local",
     },

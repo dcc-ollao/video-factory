@@ -56,7 +56,7 @@ export function KineticHeadline({
         return (
           <div
             key={index}
-            data-vf-fit
+            data-vf-fit="line"
             style={{
               overflow: "hidden",
               whiteSpace: "nowrap",
@@ -203,6 +203,8 @@ export function Captions({
     >
       <div
         data-vf-safe
+        data-vf-fit
+        data-vf-caption
         style={{
           maxWidth: "100%",
           textAlign: "center",

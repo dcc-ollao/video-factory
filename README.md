@@ -95,6 +95,22 @@ npm run production:import -- informes --asset captura --kind video --file "./gra
 
 `npm run production:providers` muestra los recursos disponibles y las integraciones pendientes. `npm run production:qa -- ID` inspecciona el archivo técnico y genera un informe, fotogramas y hojas de contacto. Con Studio encendido, `npm run studio:qa` automatiza la verificación del showreel y el acceso a las muestras. `npm run production:smoke` prueba creación, importación, fuente, subtítulo y render parcial con un recurso sintético.
 
+### Revisión y entrega local
+
+Para revisar una pieza completa, inicia `npm run dev` y ejecuta en otra terminal los comandos siguientes. Sustituye `ID` por la producción. El puerto se puede indicar en `studio:qa` con `--url`.
+
+```sh
+npm run studio:qa -- --production ID
+npm run production:render -- ID
+npm run production:qa -- ID
+npm run --silent production:status -- ID
+npm run production:deliver -- ID --dry-run
+```
+
+El estado muestra las restricciones del manifest, el costo externo registrado en las ejecuciones locales, los informes vigentes y los motivos que impiden entregar. El último comando termina con error mientras quede un bloqueo. La [guía de aceptación](docs/production-workflow.md#aceptación-y-entrega-local) explica cómo registrar una decisión humana sobre una versión concreta. Los renders de trabajo siguen disponibles durante la revisión.
+
+Ejecuta `npm run regression` para comprobar las reglas, el inspector en Chromium, el showreel y una producción sintética sin los PNG privados de Nemi ni credenciales. Para verificar todos los archivos del estudio usa `npm run check` con los recursos locales presentes.
+
 ### Higgsfield para recursos generativos
 
 Video Factory puede adquirir imágenes y clips con la CLI oficial de suscripción. Elige por escena entre recursos locales, generativos o híbridos. Cotiza los parámetros y referencias autorizados, confirma el máximo acumulado en créditos y revisa los archivos antes de incorporarlos al manifest. Remotion renderiza con los archivos locales.

@@ -11,6 +11,7 @@
     "dev": "remotion studio src/index.ts --no-open",
     "check": "tsc --noEmit && eslint . && tsx scripts/production.ts validate",
     "test": "vitest run",
+    "regression": "tsc --noEmit && eslint . && npm test && tsx tests/layout-browser.ts && npm run production:validate -- video-factory-showreel && npm run production:smoke",
     "format": "prettier --write .",
     "render": "tsx scripts/production.ts render video-factory-showreel",
     "production:new": "tsx scripts/production.ts new",
@@ -21,6 +22,9 @@
     "production:providers": "tsx scripts/production.ts providers",
     "production:import": "tsx scripts/production.ts import",
     "production:higgsfield": "tsx scripts/higgsfield.ts",
+    "production:status": "tsx scripts/release-cli.ts status",
+    "production:approve": "tsx scripts/release-cli.ts approve",
+    "production:deliver": "tsx scripts/release-cli.ts deliver",
     "production:qa": "tsx scripts/production.ts qa",
     "assets:score": "node scripts/generate-score.mjs",
     "studio:qa": "tsx scripts/studio-qa.ts"

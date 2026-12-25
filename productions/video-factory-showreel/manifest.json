@@ -152,6 +152,7 @@
       "file": "score.mp3",
       "provenance": {
         "provider": "local",
+        "sha256": "d563c0e4dc54fc50fc418ba6d0d55167d97e3fe22b95e598feb743873943b7e9",
         "source": "Síntesis original en scripts/generate-score.mjs",
         "license": "Obra original creada para la demostración de Video Factory",
         "parameters": {

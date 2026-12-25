@@ -1,5 +1,16 @@
 # Calidad · Nemi · Tu tiempo también cuenta
 
+## Fase 1 · Revisión local en Mac
+
+Estado `preview` con kit `provisional`. El [MP4 de revisión](../../output/nemi-tu-tiempo.mp4) tiene SHA-256 `701d28dec0666e66b89da5aa3056e1dbc7c9fa5f220f4d6a31260064750569fd`. Los dos renders completos de esta fase produjeron la misma huella. Se reutilizaron los cuatro recursos del manifest y los archivos del kit. El costo incremental de generación fue de **0 créditos**. La variación histórica de un crédito por las dos fotos permanece registrada en [decisiones](decisions.md).
+
+- Pasaron `npm run check` y `npm run regression`, incluidas 36 pruebas, una prueba de desbordes en Chromium y el render parcial sintético. La aprobación positiva se probó exclusivamente con un montaje temporal.
+- [Studio](../../output/runs/nemi-tu-tiempo/fc268d58-6bd8-4673-8442-3f5980575cba/studio-layout.json) registró 101 mediciones de elementos en 34 muestras de Nemi y otras 90 muestras de plantillas. Las seis escenas tuvieron al menos tres muestras propias con título y texto secundario cuando correspondía. Sin desbordes detectados. El cuerpo menor equivale a unos 12,7 px en un ancho de 360 px.
+- El [registro del render](../../output/runs/nemi-tu-tiempo/1ef02c53-0954-4cad-95ef-30daac4ea0d4/run.json) y la [QA de medios](../../output/qa/nemi-tu-tiempo/run-rJZ4Ay/report.json) corresponden a la misma versión. H.264 a 1080 × 1920, 30 FPS, 720 fotogramas, 24 s. Audio AAC estéreo a 48 kHz, −18,8 LUFS y pico verdadero de −3,5 dBFS. Sin cuadros casi negros ni silencios prolongados detectados.
+- Comparación de los 720 fotogramas con la copia de fase 0 en Mac mediante [SSIM](../../output/evidence/mac/phase1/ssim.log) de 0,999902. El [audio decodificado](../../output/evidence/mac/phase1/hashes.log) coincide byte a byte. Los MP4 difieren.
+- Revisión de 35 capturas en [contacto 1](../../output/qa/nemi-tu-tiempo/run-rJZ4Ay/contact-01.png), [contacto 2](../../output/qa/nemi-tu-tiempo/run-rJZ4Ay/contact-02.png) y [contacto 3](../../output/qa/nemi-tu-tiempo/run-rJZ4Ay/contact-03.png). Los titulares se leen completos en f52 y f153. La agenda se distingue en f282 y la condición sobre el cobro está visible en f420. En f607 termina el recordatorio y f608 empieza el fondo claro del cierre. La firma aparece progresivamente y la URL se lee en f669, f697 y f719.
+- La [simulación de entrega](../../output/evidence/mac/phase1/gate.log) quedó bloqueada. Se requiere confirmar la oferta de abonos para esa audiencia, validar la marca y el montaje, revisar derechos, evaluar imagen y escucha en un teléfono y registrar la autorización final. No se emitió ninguna aprobación humana. [Estado de la revisión](../../output/evidence/mac/phase1/status.json).
+
 ## Corte final · Alternativa A
 
 El [máster MP4](../../output/nemi-tu-tiempo/nemi-tu-tiempo-final.mp4) usa dos fotografías Higgsfield de Seedream 5.0 Flash, las máscaras y el parallax de Remotion, la agenda oficial de demostración, el wordmark de Nemi y una banda sonora original sin locución.
@@ -23,7 +34,7 @@ El texto del abono refleja que el cobro depende de su configuración. La disponi
 
 ## Animatic de aprobación
 
-El [MP4 del animatic](../../output/nemi-tu-tiempo.mp4) se conserva como referencia. La composición editable se abrió en [Remotion Studio](http://localhost:3000/nemi-tu-tiempo). En esta etapa se cotizaron las dos alternativas con un saldo constante.
+El informe y las hojas del animatic se conservan como referencia histórica. La ruta de trabajo del MP4 contiene ahora el render de fase 1. La composición editable se abrió en [Remotion Studio](http://localhost:3000/nemi-tu-tiempo). En esta etapa se cotizaron las dos alternativas con un saldo constante.
 
 - `npm run check` validó TypeScript, ESLint, cinco kits y dos producciones. Pasaron las 26 pruebas de `npm test`.
 - FFprobe y FFmpeg verificaron H.264, 1080 × 1920, 30 FPS y los 720 fotogramas de 24 s. Audio original AAC estéreo a 48 kHz, −18,8 LUFS integrados y −3,5 dBFS de pico verdadero. No se detectaron tramos negros ni silencios prolongados según `production:qa`.

@@ -152,6 +152,10 @@ export const assetSchema = z
       provider: z.enum(providers),
       source: text,
       license: text,
+      sha256: z
+        .string()
+        .regex(/^[a-f0-9]{64}$/)
+        .optional(),
       model: text.optional(),
       prompt: text.optional(),
       parameters: z
@@ -183,6 +187,19 @@ export const assetSchema = z
           "La revisión generativa se puede registrar en imágenes o videos de Higgsfield.",
       });
     }
+    const { provider, generation, sha256 } = asset.provenance;
+    if (provider === "higgsfield" && !generation)
+      ctx.addIssue({
+        code: "custom",
+        path: ["provenance", "generation"],
+        message: "Falta la revisión Higgsfield vinculada al archivo.",
+      });
+    if (generation && sha256 && sha256 !== generation.sha256)
+      ctx.addIssue({
+        code: "custom",
+        path: ["provenance", "sha256"],
+        message: "Las huellas SHA-256 deben coincidir.",
+      });
     const extension = asset.file.split(".").at(-1)?.toLowerCase();
     if (
       !(extensionByKind[asset.kind] as readonly string[]).includes(

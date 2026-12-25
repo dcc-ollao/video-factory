@@ -7,6 +7,7 @@ import {
   readSync,
   realpathSync,
   statSync,
+  unlinkSync,
 } from "node:fs";
 import { createHash } from "node:crypto";
 import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -16,6 +17,7 @@ import {
   type Production,
 } from "../src/contracts/schemas";
 
+import { probeAsset } from "./probe";
 import { providerAvailability } from "./catalog";
 
 export const localProvider = {
@@ -41,10 +43,12 @@ export const localProvider = {
       file: basename(input),
       provenance: {
         provider: "local",
+        sha256: localFileDigest(input),
         source: options.source,
         license: options.license,
       },
     });
+    probeAsset(input, asset.kind, true);
     const folder = createProductionAssetDirectory(production.id);
     try {
       copyFileSync(input, join(folder, asset.file), constants.COPYFILE_EXCL);
@@ -57,6 +61,11 @@ export const localProvider = {
         throw new Error(`Ya existe el archivo ${asset.file} en la producción.`);
       }
       throw error;
+    }
+    const target = join(folder, asset.file);
+    if (localFileDigest(target) !== asset.provenance.sha256) {
+      unlinkSync(target);
+      throw new Error("El recurso cambió durante la copia.");
     }
     return asset;
   },

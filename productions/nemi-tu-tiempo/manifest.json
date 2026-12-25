@@ -142,6 +142,7 @@
       "file": "agenda.webp",
       "provenance": {
         "provider": "local",
+        "sha256": "966f6063092d85fd6ca7e588c8f5e59bb1afbc0806cd0b7b7677fb222ec0e3ad",
         "source": "Nemi, captura oficial publicada en https://nemi.cl/assets/agenda-LzvaCWM_.webp",
         "license": "Material oficial de Nemi solicitado para esta producción. Vista de producto con datos de demostración."
       }
@@ -152,6 +153,7 @@
       "file": "pulso-score.mp3",
       "provenance": {
         "provider": "local",
+        "sha256": "c4ec5412e7dd59da26d021d930adda73ad634c98a18f7a9979aa86e0ab8f2854",
         "source": "Síntesis original reproducible en productions/nemi-tu-tiempo/score.mjs",
         "license": "Pista original creada para esta producción. Sin grabaciones de terceros."
       }

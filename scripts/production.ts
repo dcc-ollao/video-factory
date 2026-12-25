@@ -15,13 +15,9 @@ import {
 import { selectFrames } from "../src/rendering/selection";
 import { instantiateTemplate } from "../templates/catalog";
 import { validateMedia } from "./media-qa";
+import { describeFile, withRun } from "./runs";
 import { run } from "./processes";
-import {
-  createProduction,
-  readBrand,
-  readProduction,
-  validateRegistry,
-} from "./registry";
+import { createProduction, readBrand, validateRegistry } from "./registry";
 
 const usage = `Video Factory
   new ID [--template NOMBRE] [--brand ID] [--format FORMATO] [--fps 24|25|30|60] [--title TEXTO]
@@ -103,7 +99,7 @@ const renderCli = (
   console.log(`Archivo: ${resolve(output)}`);
 };
 
-function main() {
+async function main() {
   const { positionals, values } = parseArgs({
     options,
     allowPositionals: true,
@@ -131,7 +127,13 @@ function main() {
     return;
   }
   if (mode === "validate") {
-    validateRegistry(inputId);
+    if (inputId)
+      await withRun(slug.parse(inputId), "validate", false, (production) =>
+        console.log(
+          `Válida: ${production.id} · ${production.format} · ${production.durationFrames} fotogramas.`,
+        ),
+      );
+    else validateRegistry();
     return;
   }
   if (!inputId) throw new Error(`Falta el ID de producción.\n${usage}`);
@@ -166,70 +168,110 @@ function main() {
     return;
   }
 
-  const production = readProduction(id);
-  if (mode === "import") {
-    const { asset, file, kind, source, license } = values;
-    if (!asset || !file || !kind || !source || !license)
-      throw new Error(`Faltan opciones de importación.\n${usage}`);
-    if (production.assets.some((item) => item.id === asset))
-      throw new Error(`Ya existe el ID de recurso ${asset}.`);
-    const imported = localProvider.import(production, {
-      id: asset,
-      input: file,
-      kind: kind as Asset["kind"],
-      source,
-      license,
-    });
-    console.log(
-      "Agrega esta entrada a assets en manifest.json y referencia su ID en la escena o pista:",
-    );
-    console.log(JSON.stringify(imported, null, 2));
-    return;
-  }
+  const full =
+    (mode === "qa" || mode === "render") &&
+    values.scene === undefined &&
+    values.frames === undefined &&
+    values.file === undefined;
+  await withRun(id, mode, full, (production, trace) => {
+    if (mode === "import") {
+      const { asset, file, kind, source, license } = values;
+      if (!asset || !file || !kind || !source || !license)
+        throw new Error(`Faltan opciones de importación.\n${usage}`);
+      if (production.assets.some((item) => item.id === asset))
+        throw new Error(`Ya existe el ID de recurso ${asset}.`);
+      const imported = localProvider.import(production, {
+        id: asset,
+        input: file,
+        kind: kind as Asset["kind"],
+        source,
+        license,
+      });
+      trace.parameters = { asset, kind };
+      trace.artifact = describeFile(
+        join("public", "productions", id, imported.file),
+      );
+      console.log(
+        "Agrega esta entrada a assets en manifest.json y referencia su ID en la escena o pista:",
+      );
+      console.log(JSON.stringify(imported, null, 2));
+      return;
+    }
 
-  const selection = selectFrames(production, {
-    scene: values.scene,
-    frames: values.frames,
+    const selection = selectFrames(production, {
+      scene: values.scene,
+      frames: values.frames,
+    });
+    trace.selection = selection;
+    const mp4 = join("output", `${selection.stem}.mp4`);
+    const range = values.frames
+      ? [`--frames=${selection.frames.join("-")}`]
+      : [];
+    if (mode === "qa") {
+      const input = values.file ?? mp4;
+      trace.inputSha256 = describeFile(input).sha256;
+      const report = validateMedia(production, selection, input, {
+        runId: trace.runId,
+        version: trace.version,
+        inputSha256: trace.inputSha256,
+      });
+      trace.artifact = describeFile(report.path);
+      if (report.issues.length) throw new Error(report.issues.join("\n"));
+      if (describeFile(input).sha256 !== trace.inputSha256)
+        throw new Error("Cambió el MP4 durante la verificación.");
+    } else if (mode === "preview" && values.frames === undefined) {
+      const frame = integer(
+        values.frame,
+        Math.floor((selection.duration - 1) / 2),
+        0,
+        selection.duration - 1,
+        "frame",
+      );
+      const path = join(
+        "output",
+        "previews",
+        `${selection.stem}-f${frame}.png`,
+      );
+      trace.parameters = { frame, scale: 0.5 };
+      renderCli("still", selection.composition, path, [
+        `--frame=${frame}`,
+        "--scale=0.5",
+      ]);
+      trace.artifact = describeFile(path);
+    } else {
+      if (values.frame !== undefined)
+        throw new Error("Usa --frame o --frames.");
+      const crf = integer(
+        values.crf,
+        mode === "preview" ? 25 : 18,
+        0,
+        51,
+        "crf",
+      );
+      const concurrency = integer(values.concurrency, 3, 1, 32, "concurrency");
+      const path =
+        mode === "preview"
+          ? join("output", "previews", `${selection.stem}.mp4`)
+          : mp4;
+      trace.parameters = {
+        crf,
+        concurrency,
+        codec: "h264",
+        scale: mode === "preview" ? 0.4 : 1,
+      };
+      renderCli("render", selection.composition, path, [
+        "--codec=h264",
+        `--crf=${crf}`,
+        `--concurrency=${concurrency}`,
+        ...range,
+        ...(mode === "preview" ? ["--scale=0.4"] : []),
+      ]);
+      trace.artifact = describeFile(path);
+    }
   });
-  const mp4 = join("output", `${selection.stem}.mp4`);
-  const range = values.frames ? [`--frames=${selection.frames.join("-")}`] : [];
-  if (mode === "qa") {
-    validateMedia(production, selection, values.file ?? mp4);
-  } else if (mode === "preview" && values.frames === undefined) {
-    const frame = integer(
-      values.frame,
-      Math.floor((selection.duration - 1) / 2),
-      0,
-      selection.duration - 1,
-      "frame",
-    );
-    renderCli(
-      "still",
-      selection.composition,
-      join("output", "previews", `${selection.stem}-f${frame}.png`),
-      [`--frame=${frame}`, "--scale=0.5"],
-    );
-  } else {
-    if (values.frame !== undefined) throw new Error("Usa --frame o --frames.");
-    const crf = integer(values.crf, mode === "preview" ? 25 : 18, 0, 51, "crf");
-    const concurrency = integer(values.concurrency, 3, 1, 32, "concurrency");
-    const path =
-      mode === "preview"
-        ? join("output", "previews", `${selection.stem}.mp4`)
-        : mp4;
-    renderCli("render", selection.composition, path, [
-      "--codec=h264",
-      `--crf=${crf}`,
-      `--concurrency=${concurrency}`,
-      ...range,
-      ...(mode === "preview" ? ["--scale=0.4"] : []),
-    ]);
-  }
 }
 
-try {
-  main();
-} catch (error) {
+main().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
-}
+});

@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import type { Production } from "../src/contracts/schemas";
 import { getReviewFrames, type FrameRange } from "../src/contracts/timeline";
 import type { Selection } from "../src/rendering/selection";
+import { localFileDigest } from "../providers/local";
 import { capture } from "./processes";
 
 type Stream = {
@@ -15,6 +16,13 @@ type Stream = {
   nb_read_frames?: string;
   channels?: number;
 };
+
+const mp4Input = [
+  "-protocol_whitelist",
+  "file",
+  "-format_whitelist",
+  "mov,mp4,m4a,3gp,3g2,mj2",
+];
 
 function plannedAudio(
   { audio, narration, fps }: Production,
@@ -76,6 +84,10 @@ export function reviewFrames(production: Production, selection: Selection) {
   ].sort((a, b) => a - b);
 }
 
+export function stillName(index: number) {
+  return `stills-${String(1 + Math.floor(index / 12)).padStart(2, "0")}/frame-${String(1 + (index % 12)).padStart(2, "0")}.png`;
+}
+
 function makeContactSheets(
   input: string,
   folder: string,
@@ -104,6 +116,7 @@ function makeContactSheets(
       "-loglevel",
       "error",
       "-y",
+      ...mp4Input,
       "-i",
       input,
       "-an",
@@ -144,6 +157,7 @@ export function validateMedia(
   production: Production,
   selection: Selection,
   filename: string,
+  trace: { runId: string; version?: string; inputSha256: string },
 ) {
   const input = resolve(filename);
   if (!existsSync(input))
@@ -155,6 +169,7 @@ export function validateMedia(
   const probe = capture("ffprobe", [
     "-v",
     "error",
+    ...mp4Input,
     "-count_frames",
     "-show_streams",
     "-show_format",
@@ -214,6 +229,7 @@ export function validateMedia(
     "-xerror",
     "-err_detect",
     "explode",
+    ...mp4Input,
     "-i",
     input,
     "-map",
@@ -258,12 +274,15 @@ export function validateMedia(
       `Audio ausente o con nivel menor a ${audioMeasure.threshold} ${audioMeasure.unit}.`,
     );
   }
+  if (planned.length && !Number.isFinite(Number(truePeak)))
+    issues.push("Falta la medición del pico verdadero.");
   if (Number(truePeak) > -0.1)
     issues.push("El pico verdadero está a menos de 0,1 dBFS del recorte.");
   const frames = reviewFrames(production, selection);
   if (video) makeContactSheets(input, folder, frames, production);
 
   const report = {
+    ...trace,
     input,
     selection,
     decoded: true,
@@ -276,14 +295,17 @@ export function validateMedia(
     reviewFrames: frames.map((frame, index) => ({
       sourceFrame: selection.offset + selection.frames[0] + frame,
       renderFrame: frame,
-      still: `stills-${String(1 + Math.floor(index / 12)).padStart(2, "0")}/frame-${String(1 + (index % 12)).padStart(2, "0")}.png`,
+      still: stillName(index),
+      sha256: video ? localFileDigest(join(folder, stillName(index))) : null,
     })),
+    listeningReview: "pendiente de escucha humana",
     visualReview: "pendiente de revisión humana o con visión",
     result: issues.length ? "failed" : "passed",
     issues,
   };
   writeFileSync(join(folder, "report.json"), JSON.stringify(report, null, 2));
-  if (issues.length) throw new Error(issues.join("\n"));
+  const evidence = { path: join(folder, "report.json"), issues };
+  if (issues.length) return evidence;
   console.log(
     `QA técnico aprobado: H.264 ${video?.width}×${video?.height}, ${production.fps} FPS, ${selection.frameCount} fotogramas, ${seconds.toFixed(3)} s.`,
   );
@@ -294,4 +316,5 @@ export function validateMedia(
   console.log(
     `${frames.length} fotogramas y hojas listos para revisión visual.`,
   );
+  return evidence;
 }

@@ -108,6 +108,7 @@ export function ProductionVideo({
   return (
     <AbsoluteFill
       data-vf-frame={frame}
+      data-vf-production={production.id}
       style={{ background: brand.tokens.ink }}
     >
       <BrandFonts brand={brand} />

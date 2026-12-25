@@ -32,11 +32,18 @@ export const getReviewFrames = (production: Production) => {
     const length = end - start;
     for (const position of [0.22, 0.55, 0.8])
       frames.add(start + Math.round(length * position));
-    if (transitionStart !== null) {
+    if (transitionStart === null && end + 1 < production.durationFrames) {
+      frames.add(end);
+      frames.add(end + 1);
+    } else if (transitionStart !== null) {
       frames.add(Math.max(0, transitionStart - 1));
       frames.add(Math.round((transitionStart + end) / 2));
       frames.add(Math.min(production.durationFrames - 1, end + 1));
     }
+  }
+  for (const cue of production.captions) {
+    frames.add(cue.startFrame);
+    frames.add(cue.endFrame - 1);
   }
   frames.add(0);
   frames.add(production.durationFrames - 1);
