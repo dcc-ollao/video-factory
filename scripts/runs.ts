@@ -94,6 +94,8 @@ export function snapshot(production: Production) {
     "scripts/generate-score.mjs",
     "scripts/person-mask.m",
     "providers/higgsfield/workflow.ts",
+    "providers/higgsfield/budget.ts",
+    "providers/higgsfield/plan.ts",
     "providers/local.ts",
     "providers/probe.ts",
     "providers/higgsfield/units.ts",

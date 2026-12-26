@@ -10,6 +10,8 @@ La dirección creativa combina capturas y gráficos locales con placas y clips g
 
 El plan por escena vive fuera del montaje. El adaptador inicia el binario oficial con argumentos estructurados y workspace explícito. Cotiza y envía referencias existentes por UUID con permiso asociado. Registra aprobación, reserva e intentos en un almacén de usuario y workspace con escritura atómica, exclusión entre procesos y recuperación por ID. El límite acumulado usa unidades enteras de 0,000001 créditos.
 
+Cada cotización exige una comprobación de Unlimited y precios de modelos diferentes por recurso. Una opción Unlimited apta bloquea el cargo de la CLI. El usuario autoriza expresamente los créditos adicionales de la fase. El adaptador comprueba la declaración, el precio por toma y el límite acumulado, y admite un solo intento por recurso aprobado. Los asientos antiguos se conservan para conciliación. [Regla de gasto](../provider-integration.md#regla-de-gasto)
+
 El montaje consume archivos locales de tipo comprobado y revisión ligada al SHA-256. El manifest guarda procedencia resumida. El registro privado conserva prompt, referencias y parámetros efectivos de la solicitud. [Flujo de proveedores](../provider-integration.md)
 
 ## Alternativas consideradas

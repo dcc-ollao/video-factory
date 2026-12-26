@@ -77,6 +77,11 @@ export function fixturePlan(
           evidence: "fixture-prompt",
         },
         parameters: {},
+        pricing: {
+          unlimited: "unavailable",
+          evidence: "Cuenta sintética sin Unlimited",
+          alternatives: [{ model: kind + "_alternative", parameters: {} }],
+        },
         references: [],
         license: "Fixture local",
       },
@@ -94,7 +99,7 @@ export function fixturePlan(
 export function mockCli(
   root: string,
   options: {
-    quote?: () => unknown;
+    quote?: (model: string) => unknown;
     create?: () => unknown;
     workspace?: () => string;
     balance?: () => number;
@@ -118,10 +123,16 @@ export function mockCli(
     if (workspace !== (options.workspace?.() ?? fakeWorkspace))
       throw new Error("Fixture workspace mismatch");
     if (command === "model get") {
-      const kind = args[2] === imageModel ? "image" : "video";
+      const kind =
+        args[2] === imageModel || args[2] === "image_alternative"
+          ? "image"
+          : "video";
+      if (args[2]?.endsWith("_alternative"))
+        return { ...fixtureModel(kind), job_type: args[2] };
       return options.model?.(kind) ?? fixtureModel(kind);
     }
-    if (command === "generate cost") return options.quote?.() ?? { credits: 2 };
+    if (command === "generate cost")
+      return options.quote?.(args[2]!) ?? { credits: 2 };
     if (command === "generate create")
       return options.create ? options.create() : [randomUUID()];
     if (command === "generate get" && options.job) return options.job();
@@ -132,7 +143,7 @@ export function mockCli(
     workflow.approve(plan, workflow.quote(plan).ticket, {
       max: creditUnits(max),
       by: "Fixture Approver",
-      evidence: "fixture-evidence",
+      evidence: "Autorizo hasta " + max + " créditos de Higgsfield",
     });
   return { cli, workflow, ledger, approve, calls };
 }

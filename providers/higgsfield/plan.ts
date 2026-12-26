@@ -61,6 +61,15 @@ const scalar = z.union([
   z.boolean(),
   z.string().min(1).max(8000),
 ]);
+const parameters = z.partialRecord(scalarParameters, scalar);
+// Los planes e intentos históricos siguen siendo legibles. Las nuevas cotizaciones
+// requieren revisar Unlimited y cotizar otro modelo para la misma toma.
+const pricing = z.strictObject({
+  unlimited: z.enum(["unverified", "available", "unavailable", "unsuitable"]),
+  evidence: note,
+  alternatives: z.array(z.strictObject({ model: modelId, parameters })).min(1),
+  justification: note.optional(),
+});
 const referenceSchema = z.strictObject({
   role: z.enum(Object.keys(referenceFlags) as (keyof typeof referenceFlags)[]),
   id: providerId,
@@ -90,7 +99,8 @@ const generation = {
   model: modelId,
   prompt,
   promptAuthorization: permissionSchema,
-  parameters: z.partialRecord(scalarParameters, scalar),
+  parameters,
+  pricing: pricing.optional(),
   references: z.array(referenceSchema).max(50),
   license: note,
 };

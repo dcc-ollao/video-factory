@@ -104,7 +104,7 @@ export function createProduction(production: Production) {
         )
         .join("\n\n"),
     "decisions.md":
-      "# Decisiones de producción\n\nRegistra aquí decisiones aprobadas, cambios y sus razones.",
+      "# Decisiones de producción\n\nRegistra aquí decisiones aprobadas, cambios y sus razones.\n\n## Presupuesto\n\nInicialmente 0 créditos por proveedor. Prioriza Unlimited verificado a costo cero, compara modelos y registra aquí importes y motivos. Antes de gastar, conserva en privado la aprobación explícita del usuario por el monto y la fase. [Regla de gasto](../../docs/provider-integration.md#regla-de-gasto)",
     "quality.md":
       "# Calidad\n\nEstado pendiente. Registra los checks ejecutados, rutas de evidencia y observaciones visuales.",
   };

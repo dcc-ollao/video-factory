@@ -2,6 +2,14 @@
 
 Este repositorio convierte briefs en videos editables con Remotion. Usa Node, React, TypeScript estricto, Zod, FFmpeg y FFprobe. Empieza con [README](README.md) y aplica [el flujo de producción](docs/production-workflow.md) al crear o editar una pieza.
 
+## Regla de gasto para todos los reels
+
+El presupuesto inicial es **0 créditos por proveedor**. Aplica esta regla a todas las marcas, producciones nuevas o en curso, pruebas, variantes, reintentos y encargos en cola. Rige para web, CLI, MCP, scripts, skills y colaboradores.
+
+1. Reutiliza recursos y resuelve localmente lo que se pueda. Para generar, **prioriza Unlimited**. Verifica el costo de 0 créditos con el modelo y los ajustes finales en el canal que vas a usar. Si el precio es incierto, detente. Nunca cambies automáticamente a una opción de pago.
+2. **Compara los precios vigentes de al menos dos modelos aptos** para la misma tarea. Presenta costo por toma, cantidades, total nuevo por proveedor, impacto en el saldo y motivo de cualquier opción más cara. Registra la comprobación de Unlimited. [Procedimiento](docs/provider-integration.md#regla-de-gasto).
+3. **No gastes ni un crédito hasta que el usuario apruebe explícitamente el monto** para ese reel, proveedor y alcance. «Dale», «créalo», elegir un proveedor, aprobar la dirección creativa o haber recibido un presupuesto no autorizan gasto. Solo el usuario aprueba. No firmes por él, inventes una cita, deduzcas un límite ni uses ejemplos como autorización. Guarda su declaración literal en privado. Si cambia el alcance, sube el precio o se requiere repetir, vuelve a cotizar y solicita el nuevo monto antes de enviar. No reutilices sobrantes ni autorices compras o recargas.
+
 ## Revisión obligatoria antes de cada reel
 
 1. Antes de proponer el concepto, escribir el guion, crear la producción o generar recursos, identifica la marca y asigna un ID nuevo a cada reel. Lee el kit y la guía completa con `npm run production:style -- read ID --brand MARCA`. Revisa [Nemi](brands/nemi/reels.md) para su humor, ritmo y voz de los dos primeros reels o [Satoru Tech](brands/satoru-tech/reels.md) para su tono, paleta y tipografía. Para otras marcas exige su propia `brands/<marca>/reels.md`.

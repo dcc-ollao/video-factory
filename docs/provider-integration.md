@@ -14,6 +14,18 @@
 
 Para futuras cotizaciones en USD, el máximo vigente queda en el manifest. Higgsfield usa un límite acumulado en créditos de la suscripción por producción y workspace. Las credenciales se manejan fuera del repositorio.
 
+## Regla de gasto
+
+Rige para todos los reels y todas las marcas, también al retomar un proyecto, en pruebas de bajo costo y al trabajar por web, CLI, MCP, agentes, scripts o skills. **Presupuesto inicial de 0 créditos en cada proveedor.**
+
+1. Reutiliza activos y capturas. Para generar, busca primero opciones Unlimited. Verifica en la cuenta y el canal concretos que la configuración final marca **0 créditos**. Registra fecha, modelo, parámetros y evidencia en privado. Si Unlimited sirve, úsalo. Si desaparece, se agota o exige un suplemento, detén el envío. Ante un precio desconocido, conserva el trabajo local. La web y la CLI pueden cotizar distinto.
+2. Compara precios vigentes de al menos dos modelos aptos por tarea, incluyendo la opción elegida. Conserva permisos de texto y medios antes de cotizar. Compara la misma duración, formato, resolución, audio y referencias cuando corresponda. Para voz usa el mismo guion, voz y cantidad de lecturas. Muestra diferencias relevantes y justifica pagar más. Si faltan datos para comparar, no gastes.
+3. Antes del gasto, presenta al usuario una tabla por proveedor con reel, fase, recursos, modelos, costo unitario, cantidad, total adicional, saldo disponible y porcentaje que consumiría. Incluye pruebas y suplementos. Separa créditos de Higgsfield, ElevenLabs y demás servicios. Conserva aparte cargos y reservas previas.
+4. Espera a que **el usuario apruebe explícitamente el monto** de ese proveedor para esa fase. El permiso creativo, «créalo», un sí sin monto, el nombre de un servicio y la mera presentación de precios dejan el gasto bloqueado. Registra en privado la respuesta literal y su contexto. Nunca inventes una declaración, atribuyas tu decisión al usuario ni recortes una condición o una negativa. El registro verifica formato y monto. La identidad y el contexto de la respuesta se comprueban en la conversación.
+5. Verifica de nuevo el costo justo antes de enviar. No amplíes el alcance, reutilices sobrantes, compres créditos, recargues saldo ni repitas automáticamente una generación. Una subida, otra fase, otro modelo o un reintento de pago requieren una nueva comparación y aprobación expresa. Ante una respuesta ambigua, concilia el envío antes de continuar.
+
+**Canales externos.** La web Unlimited a costo cero requiere la misma autorización para transmitir material que cualquier otra generación. Conserva comprobante y procedencia, revisa los bytes y no inventes IDs ni cargos. Toda generación de pago de Higgsfield pasa por el adaptador de este repositorio. No lo sustituyas por una orden directa, un script, una skill o la web. El código de Video Factory no intercepta otras aplicaciones. Para voz por MCP y servicios externos, aplica estos pasos antes de invocar la herramienta de generación y conserva la evidencia fuera de Git y Studio.
+
 ## ElevenLabs MCP
 
 El [servidor oficial](https://elevenlabs.io/docs/eleven-api/resources/mcp-server) se autentica con OAuth en el cliente MCP. En este flujo, la voz es una preferencia privada de la copia local de Video Factory. El identificador, perfil y guiones de estimación quedan en `.video-factory/`, fuera de Git y de las composiciones de Studio. No guardes tokens en el proyecto.
@@ -30,7 +42,7 @@ node --import tsx scripts/narrator.ts plan ID
 - Para configurar otra copia, conecta el espacio autorizado y consulta `voices_list_mine`. Identifica la voz propia por su ID, comprueba el consentimiento y que no requiera verificación. Pasa solo el objeto de esa voz como JSON por la entrada estándar de `node --import tsx scripts/narrator.ts select`. Comprueba el nombre con `status`.
 - Para preparar una estimación, usa `node --import tsx scripts/narrator.ts prepare ID MODELO` con el ID del modelo elegido. Genera un archivo JSON privado para `creative_generate_speech` con `estimate_only` activado y una toma. No realiza ninguna llamada al proveedor.
 
-Antes de transmitir texto verifica la voz por ID en el espacio correcto y el permiso para compartir el guion. Si el usuario autoriza cotizar, revisa la estimación del MCP para la voz, guion, modelo y número de tomas vigentes. Generar audio requiere autorización aparte del costo. Evita reintentos automáticos. La preferencia local y el acceso OAuth no conceden presupuesto. Tras aprobar el resultado, conserva el audio, el comprobante del costo y los derechos de uso, importa la pista y registra `narration.track`. Las siguientes ediciones reutilizan la grabación.
+Antes de transmitir texto verifica la voz por ID en el espacio correcto y el permiso para compartir el guion. Si el usuario autoriza cotizar, usa solo estimaciones del MCP para comparar modelos compatibles. Aplica la [regla de gasto](#regla-de-gasto) antes de cada generación. Vincula la aprobación al archivo de estimación, la cuenta, el monto en créditos de ElevenLabs y el número de tomas. La preferencia local y el acceso OAuth no conceden presupuesto. Tras aprobar el resultado, conserva el audio, el comprobante del costo y los derechos de uso, importa la pista y registra `narration.track`. Las siguientes ediciones reutilizan la grabación.
 
 ## Higgsfield CLI
 
@@ -76,6 +88,8 @@ Elige el ID vigente con `catalog` y valida parámetros, valores, defaults y regl
 
 Crea una producción `demo-hibrida` con la plantilla `product-demo` y copia el [plan de ejemplo](examples/higgsfield-plan.json) a `productions/demo-hibrida/higgsfield-plan.json`. Antes de cotizar valida el permiso del prompt y registra el responsable y la autorización en `promptAuthorization`. Usa referencias de evidencia sin credenciales ni material privado innecesario.
 
+Cada escena generativa o híbrida necesita `pricing` para cotizar. El ejemplo parte en `unverified` y bloquea la cotización hasta completar la revisión. El campo `unlimited` admite `available` si hay una opción gratuita apta, `unavailable` si no se ofrece o `unsuitable` si no cumple los requisitos. Documenta la comprobación real en `evidence`. Incluye en `alternatives` otro modelo distinto con sus propios `parameters`. La CLI valida y cotiza el modelo elegido y cada alternativa con el mismo prompt y referencias. Verifica el permiso para todos antes de cotizar. Solo el modelo elegido puede generarse. Si es más caro, completa `justification` con el motivo y muéstralo al usuario. Los ejemplos de la documentación no son comprobantes.
+
 ### Referencias y presupuesto
 
 Para un medio ya alojado, anota el rol, UUID exacto y `authorization` con `workspace` (huella de `account`), `by` y `evidence`. Los roles posibles son `image_references`, `video_references`, `audio_references`, `start_image`, `end_image` y `custom_reference_id` para Soul. El esquema indica cuáles acepta el modelo. Para un archivo local, obtén permiso sobre los bytes, finalidad y workspace exactos antes de usar `higgsfield upload create RUTA` por separado. Registra el UUID que resulte y su autorización. El adaptador acepta UUIDs existentes porque la CLI oficial sube archivos automáticamente al usar rutas incluso durante una cotización. [Referencias en la CLI](https://github.com/higgsfield-ai/skills/blob/main/higgsfield-generate/references/media-inputs.md)
@@ -93,15 +107,17 @@ Solo si corresponde solicitar una cotización al proveedor, ejecuta en otra term
 npm run production:higgsfield -- quote demo-hibrida
 ```
 
-`plan` valida con archivos locales. `quote` presenta estimado por recurso, total, saldo, compromisos previos y huella de cotización. Confirma con el responsable el plan exacto, workspace, referencias y máximo acumulado en créditos. El límite puede financiar solo parte del plan. Sustituye los marcadores por la autorización recibida.
+`plan` valida con archivos locales. `quote` presenta alternativas, total de la fase, saldo, porcentaje, compromisos previos y huella. La cifra que el usuario debe autorizar es el gasto **nuevo**. Para una prueba aislada, cotiza solo esa fase y deja las demás escenas en modo local. Usa `cumulativeIfApproved` para el máximo acumulado si se autoriza el total exacto. Si hay 15 créditos comprometidos y el usuario autoriza hasta 30 adicionales, el máximo acumulado es 45. El presupuesto aprobado cubre como máximo un intento por recurso de la cotización.
+
+En `--by` registra a la persona que aprobó. En `--evidence` conserva la frase afirmativa literal del usuario que contiene el monto nuevo, por ejemplo la estructura «Autorizo hasta N créditos de Higgsfield». Se admiten también «Apruebo N créditos» o «Gasta N créditos» y decimales con coma o punto. Si la declaración es ambigua, pide precisión. En una fase de costo cero conserva el permiso de uso en `--evidence` y mantén el máximo acumulado anterior.
 
 ```sh
-npm run production:higgsfield -- approve demo-hibrida --quote SHA256_COTIZACION --max-credits LIMITE --by RESPONSABLE --evidence REGISTRO
+npm run production:higgsfield -- approve demo-hibrida --quote SHA256_COTIZACION --max-credits ACUMULADO --by USUARIO --evidence "DECLARACIÓN LITERAL"
 npm run production:higgsfield -- submit demo-hibrida placa-luz --approval SHA256_APROBACION
 npm run production:higgsfield -- ledger demo-hibrida
 ```
 
-`submit` revalida esquema, precio y saldo. El límite incluye los intentos acumulados de la producción en ese workspace, también tras editar el plan. Se protege como mínimo la reserva inicial de cada intento, o el costo documentado si es mayor. Un fallo terminal confirmado con `status` o un rechazo registrado con `review` admite un nuevo envío con `--retry ID_INTENTO`, aprobación vigente y saldo.
+`submit` revalida esquema, aprobación, precio por recurso, límite acumulado y saldo. Se conserva como mínimo la reserva inicial de cada intento, o el costo documentado si es mayor. Los registros anteriores siguen disponibles para consulta y conciliación. Para nuevos envíos se exige la comparación y la aprobación vigente. Un fallo terminal confirmado con `status` o un rechazo registrado con `review` requiere cotización posterior, nueva autorización y `--retry ID_INTENTO`.
 
 ### Seguimiento y conciliación
 

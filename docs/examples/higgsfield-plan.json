@@ -11,14 +11,34 @@
       "camera": "Plano fijo con espacio para el encuadre del dispositivo.",
       "localLayer": "Dispositivo, marca y tipografía en React.",
       "assetId": "placa-luz",
-      "kind": "image",
-      "model": "z_image",
+      "kind": "video",
+      "model": "kling3_0_turbo",
       "prompt": "Plain studio study of softly lit neutral geometric shapes, portrait composition, no text or logos",
       "promptAuthorization": {
         "by": "Equipo del ejemplo",
         "evidence": "Texto público de demostración. En una pieza real, sustituir por la autorización del brief."
       },
-      "parameters": { "aspect_ratio": "9:16" },
+      "parameters": {
+        "aspect_ratio": "9:16",
+        "duration": 5,
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "unlimited": "unverified",
+        "evidence": "Pendiente. Verificar el costo en la cuenta y el canal antes de cotizar.",
+        "alternatives": [
+          {
+            "model": "seedance_2_5",
+            "parameters": {
+              "aspect_ratio": "9:16",
+              "duration": 5,
+              "resolution": "1080p",
+              "mode": "t2v",
+              "generate_audio": false
+            }
+          }
+        ]
+      },
       "references": [],
       "license": "Ejemplo de planificación. Confirmar derechos del resultado antes de usarlo fuera de la prueba."
     },

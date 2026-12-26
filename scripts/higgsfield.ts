@@ -44,7 +44,7 @@ const usage = [
   "  live-check",
   "  plan PRODUCCIÓN",
   "  quote PRODUCCIÓN",
-  "  approve PRODUCCIÓN --quote SHA256 --max-credits N --by RESPONSABLE --evidence REGISTRO",
+  "  approve PRODUCCIÓN --quote SHA256 --max-credits ACUMULADO --by USUARIO --evidence 'APROBACIÓN LITERAL DE CRÉDITOS NUEVOS'",
   "  submit PRODUCCIÓN RECURSO --approval SHA256 [--retry INTENTO]",
   "  ledger PRODUCCIÓN",
   "  status PRODUCCIÓN INTENTO",
@@ -296,6 +296,7 @@ async function main() {
     const quote = digest(ticket);
     atomicJson(ticketFile(productionId, quote), ticket);
     atomicJson(binding(quote), creative);
+    const total = addUnits(ticket.resources.map(({ estimate }) => estimate));
     return print({
       quote,
       workspace: ticket.workspace,
@@ -305,15 +306,24 @@ async function main() {
       monthly: tracking(ticket.workspace),
       reserved: credits(reserved),
       priorCommitments: credits(committed),
-      total: credits(
-        addUnits(ticket.resources.map(({ estimate }) => estimate)),
+      total: credits(total),
+      cumulativeIfApproved: credits(addUnits([committed, total])),
+      shareOfBalancePercent: ticket.balance
+        ? Number(((total / ticket.balance) * 100).toFixed(2))
+        : null,
+      spendingAuthorized: false,
+      resources: ticket.resources.map(
+        ({ assetId, sceneId, estimate, alternatives }) => ({
+          ...resources.find((resource) => resource.assetId === assetId),
+          assetId,
+          sceneId,
+          credits: credits(estimate),
+          alternatives: alternatives?.map((a) => ({
+            model: a.model,
+            credits: credits(a.estimate),
+          })),
+        }),
       ),
-      resources: ticket.resources.map(({ assetId, sceneId, estimate }) => ({
-        ...resources.find((resource) => resource.assetId === assetId),
-        assetId,
-        sceneId,
-        credits: credits(estimate),
-      })),
     });
   }
   if (name === "approve") {

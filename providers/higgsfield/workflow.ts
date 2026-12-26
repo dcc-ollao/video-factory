@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { HiggsfieldCli } from "./cli";
+import { checkAuthorization, checkComparison, comparisonFor } from "./budget";
 import {
   approvalSchema,
   quoteSchema,
@@ -65,27 +66,82 @@ export function createWorkflow(cli: HiggsfieldCli, ledger: Ledger) {
         throw new Error(
           "El plan usa recursos locales. No necesita cotización.",
         );
+      const before = ledger.read(workspace.key);
+      const committed = productionCommitments(before, plan.productionId);
+      const modelIds = requests.flatMap((request) => [
+        request.model,
+        ...comparisonFor(request).alternatives.map((a) => a.model),
+      ]);
       const models = new Map(
-        [...new Set(requests.map((request) => request.model))].map(
+        [...new Set(modelIds)].map(
           (model) => [model, cli.model(workspace.id, model)] as const,
         ),
       );
-      const prepared = requests.map((scene) => {
+      const prepare = (scene: Generation) => {
         const model = models.get(scene.model);
         if (!model)
           throw new Error("No se pudo verificar el modelo del recurso.");
-        return { scene, ...prepareGeneration(scene, model) };
+        return prepareGeneration(scene, model);
+      };
+      const prepared = requests.map((scene) => {
+        const selected = prepare(scene);
+        const alternatives = comparisonFor(scene).alternatives.map(
+          (alternative) => {
+            const other = prepare({ ...scene, ...alternative });
+            const audio = (p: typeof selected.effective) =>
+              p.generate_audio ?? p.sound ?? false;
+            if (audio(selected.effective) !== audio(other.effective))
+              throw new Error(
+                "Compara modelos con la misma configuración de audio.",
+              );
+            for (const key of [
+              "aspect_ratio",
+              "duration",
+              "resolution",
+              "width",
+              "height",
+            ]) {
+              if (selected.effective[key] !== other.effective[key])
+                throw new Error(
+                  "La comparación de " +
+                    scene.assetId +
+                    " requiere el mismo " +
+                    key +
+                    ".",
+                );
+            }
+            return { model: alternative.model, args: other.args };
+          },
+        );
+        return { scene, ...selected, alternatives };
       });
-      const resources = prepared.map(({ scene, args, fingerprint }) => {
+      const estimate = (model: string, args: string[]) => {
         verifyCreative?.();
-        return {
+        return cli.quote(workspace.id, model, args);
+      };
+      const resources = prepared.map(
+        ({ scene, args, fingerprint, alternatives }) => ({
           assetId: scene.assetId,
           sceneId: scene.sceneId,
           fingerprint,
-          estimate: cli.quote(workspace.id, scene.model, args),
-        };
-      });
+          previousAttempt:
+            before.attempts
+              .filter(
+                (a) =>
+                  a.production === plan.productionId &&
+                  a.request.assetId === scene.assetId,
+              )
+              .at(-1)?.id ?? null,
+          estimate: estimate(scene.model, args),
+          alternatives: alternatives.map((a) => ({
+            model: a.model,
+            estimate: estimate(a.model, a.args),
+          })),
+        }),
+      );
       const current = cli.workspace(workspace.id);
+      if (current.plan !== workspace.plan)
+        throw new Error("El plan de la cuenta cambió durante la cotización.");
       const state = ledger.read(workspace.key);
       return {
         ticket: quoteSchema.parse({
@@ -96,10 +152,11 @@ export function createWorkflow(cli: HiggsfieldCli, ledger: Ledger) {
           plan: current.plan,
           createdAt: now(),
           balance: current.balance,
+          priorCommitments: committed,
           resources,
         }),
         reserved: workspaceReservations(state),
-        committed: productionCommitments(state, plan.productionId),
+        committed,
         resources: prepared.map(({ scene, effective }) => {
           // El informe admite parámetros de trabajo. El texto y los IDs de medios se quedan en el plan.
           const publicParams = Object.fromEntries(
@@ -122,6 +179,8 @@ export function createWorkflow(cli: HiggsfieldCli, ledger: Ledger) {
             assetId: scene.assetId,
             model: scene.model,
             parameters: publicParams,
+            unlimited: scene.pricing?.unlimited,
+            justification: scene.pricing?.justification,
           };
         }),
       };
@@ -136,17 +195,38 @@ export function createWorkflow(cli: HiggsfieldCli, ledger: Ledger) {
       if (
         quote.production !== plan.productionId ||
         quote.planHash !== digest(plan) ||
-        quote.workspace !== workspace.key
+        quote.workspace !== workspace.key ||
+        quote.plan !== workspace.plan
       )
         throw new Error(
           "La cotización debe corresponder al plan actual y al workspace seleccionado.",
         );
       verifyReferenceScope(plan, workspace.key);
+      checkComparison(plan, quote);
       return ledger.locked(workspace.key, (state, save) => {
         const committed = productionCommitments(state, plan.productionId);
-        if (input.max < committed)
-          throw new Error("El límite no cubre los intentos anteriores.");
-        const record = { quote, approvedAt: now(), ...input };
+        const key = digest(quote);
+        if (
+          quote.priorCommitments !== committed ||
+          state.approvals.some((a) => digest(a.quote) === key)
+        )
+          throw new Error(
+            "Cotización ya usada o con compromisos desactualizados. Vuelve a cotizar.",
+          );
+        const approvedCredits = checkAuthorization(
+          quote,
+          input.max,
+          input.by,
+          input.evidence,
+        );
+        const record = {
+          quote,
+          approvedAt: now(),
+          max: input.max,
+          by: input.by.trim(),
+          evidence: input.evidence.trim(),
+          approvedCredits,
+        };
         const approval = approvalSchema.parse({
           ...record,
           id: digest(record),
@@ -177,12 +257,26 @@ export function createWorkflow(cli: HiggsfieldCli, ledger: Ledger) {
           !approval ||
           approval.id !== approvalId ||
           approval.quote.workspace !== workspace.key ||
+          approval.quote.plan !== workspace.plan ||
+          approval.approvedCredits === undefined ||
           approval.quote.planHash !== digest(plan)
         )
           throw new Error(
             "Falta la aprobación vigente del límite para este plan y workspace.",
           );
         verifyReferenceScope(plan, workspace.key);
+        checkComparison(plan, approval.quote);
+        const { id, ...record } = approval;
+        if (
+          digest(record) !== id ||
+          checkAuthorization(
+            approval.quote,
+            approval.max,
+            approval.by,
+            approval.evidence,
+          ) !== approval.approvedCredits
+        )
+          throw new Error("La aprobación de gasto cambió. Vuelve a cotizar.");
         if (
           state.attempts.some(
             ({ submission }) => submission.state !== "submitted",
@@ -219,6 +313,10 @@ export function createWorkflow(cli: HiggsfieldCli, ledger: Ledger) {
             );
         } else if (options.retry)
           throw new Error("No existe el intento anterior que se indicó.");
+        if (quote.previousAttempt !== (previous?.id ?? null))
+          throw new Error(
+            "El límite aprobado no cubre reintentos. Cotiza y solicita una nueva aprobación.",
+          );
         const { args, effective, fingerprint } = prepareGeneration(
           request,
           cli.model(workspace.id, request.model),
@@ -233,9 +331,11 @@ export function createWorkflow(cli: HiggsfieldCli, ledger: Ledger) {
           productionCommitments(state, plan.productionId),
           estimate,
         ]);
-        if (total > approval.max)
+        if (estimate > quote.estimate || total > approval.max)
           throw new Error("El costo actualizado supera el límite aprobado.");
         const current = cli.workspace(workspace.id);
+        if (current.plan !== approval.quote.plan)
+          throw new Error("El plan de la cuenta cambió. Vuelve a cotizar.");
         if (estimate > current.balance - workspaceReservations(state))
           throw new Error(
             "Saldo insuficiente tras considerar las reservas pendientes del workspace.",

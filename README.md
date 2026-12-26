@@ -19,6 +19,8 @@ El showreel dura 25 s y es vertical, a 1080 × 1920 y 30 FPS. El [informe de cal
 
 ## Pedir una producción
 
+**Todos los reels parten con 0 créditos autorizados.** Se prioriza Unlimited a costo cero verificado y se comparan modelos. Solo el usuario puede aprobar expresamente el monto por proveedor y fase. Aprobar el guion, el storyboard o la producción deja el presupuesto en cero. [Regla de gasto](docs/provider-integration.md#regla-de-gasto)
+
 > Crea un reel de 12 segundos para mostrar cómo se exporta un informe. Usa un kit aprobado, mi captura local y subtítulos en español. Presupuesto externo cero. Enséñame la escena de producto en Studio antes del render final.
 
 Indica marca, objetivo, audiencia, mensaje, plataforma, duración y recursos autorizados. Añade el cierre esperado, las restricciones y quién aprueba la vista previa. El agente puede empezar con una plantilla y ajustar el manifest o crear nuevas escenas en React cuando el brief lo requiera.

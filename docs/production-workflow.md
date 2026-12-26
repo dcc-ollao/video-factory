@@ -42,7 +42,9 @@ Para una variante con exportador propio, reserva un ID distinto y conserva su `r
 
 ## Recursos locales, generativos e híbridos
 
-Dirección creativa decide por escena qué debe seguir siendo una captura o gráfico del montaje y qué puede adquirirse con Higgsfield. Especifica referencias, continuidad y restricciones. Asset Generator valida el permiso del prompt y de cada referencia, revisa el modelo y documenta la cotización. El responsable aprueba el máximo explícito para el plan y workspace antes de enviar un trabajo. [Plan y comandos de Higgsfield](provider-integration.md#dirección-y-plan-por-escena)
+Aplica la [regla de gasto](provider-integration.md#regla-de-gasto) en todos los reels. Empieza con 0 créditos, reutiliza archivos y prioriza Unlimited con costo cero comprobado. Compara precios por modelo y muestra el total de cada proveedor al usuario. Solo su aprobación explícita del importe permite gastar, incluidas pruebas, voz y reintentos.
+
+Dirección creativa decide por escena qué se resuelve con capturas, gráficos locales o generación. Especifica referencias, continuidad y restricciones. Asset Generator valida permisos del prompt y de cada referencia para los modelos comparados y documenta la cotización. [Plan y comandos de Higgsfield](provider-integration.md#dirección-y-plan-por-escena)
 
 Descarga el resultado a revisión privada, comprueba el archivo y registra la decisión con su SHA-256. Agrega los recursos admitidos al manifest y compón con archivos en `public/productions/`. Conserva la procedencia privada con la producción y revisa las transiciones y regiones afectadas. Registra cualquier costo pendiente de conciliación al entregar.
 

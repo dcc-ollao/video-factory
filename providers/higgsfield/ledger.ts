@@ -17,7 +17,7 @@ import { dirname, join, resolve } from "node:path";
 import { homedir } from "node:os";
 import { z } from "zod";
 import { slug } from "../../src/contracts/schemas";
-import { generationSchema, hashSchema, providerId } from "./plan";
+import { generationSchema, hashSchema, modelId, providerId } from "./plan";
 
 const units = z.number().int().min(0);
 const date = z.iso.datetime();
@@ -34,6 +34,8 @@ export const quoteSchema = z.strictObject({
   plan: note,
   createdAt: date,
   balance: units,
+  // Opcionales solo para poder consultar y conciliar registros anteriores.
+  priorCommitments: units.optional(),
   resources: z
     .array(
       z.strictObject({
@@ -41,6 +43,11 @@ export const quoteSchema = z.strictObject({
         sceneId: slug,
         fingerprint: hashSchema,
         estimate: units,
+        previousAttempt: providerId.nullable().optional(),
+        alternatives: z
+          .array(z.strictObject({ model: modelId, estimate: units }))
+          .min(1)
+          .optional(),
       }),
     )
     .min(1),
@@ -50,6 +57,7 @@ export const approvalSchema = z.strictObject({
   id: hashSchema,
   quote: quoteSchema,
   max: units,
+  approvedCredits: units.optional(),
   approvedAt: date,
   by: note,
   evidence: note,

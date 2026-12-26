@@ -45,6 +45,217 @@ const costRequests = (mock: ReturnType<typeof mockCli>) =>
 const asset = "fondo";
 const prod = "higgsfield-test";
 
+describe("regla de gasto de los reels", () => {
+  const user = {
+    by: "Persona de prueba",
+    evidence: "Autorizo 2 créditos de Higgsfield",
+    max: creditUnits("2"),
+  };
+  function sceneOf(plan: ReturnType<typeof fixturePlan>) {
+    const scene = plan.scenes[0]!;
+    if (scene.mode === "local") throw new Error("Falta toma de prueba");
+    return scene;
+  }
+
+  it("exige revisar Unlimited y comparar modelos distintos antes de transmitir el prompt", () => {
+    const mock = mockCli(root);
+    const plan = fixturePlan();
+    const scene = sceneOf(plan);
+    const demo = planSchema.parse(example);
+    expect(() => mock.workflow.quote(demo)).toThrow(/Unlimited/);
+    scene.pricing!.alternatives[0]!.model = scene.model;
+    expect(() => mock.workflow.quote(plan)).toThrow(/distintos/);
+    delete scene.pricing;
+    expect(() => mock.workflow.quote(plan)).toThrow(/Unlimited/);
+    expect(costRequests(mock)).toHaveLength(0);
+    expect(jobCreation(mock)).toHaveLength(0);
+  });
+
+  it("exige igual duración y obtiene el precio real de cada modelo antes de justificar la opción cara", async () => {
+    const mock = mockCli(root, {
+      quote: (model) => ({ credits: model === "fixture_video" ? 2 : 1 }),
+    });
+    const plan = fixturePlan(prod, "video");
+    const scene = sceneOf(plan);
+    scene.pricing!.alternatives[0]!.parameters.duration = 4;
+    expect(() => mock.workflow.quote(plan)).toThrow(/duration/);
+    scene.pricing!.alternatives[0]!.parameters.duration = 5;
+    scene.pricing!.alternatives[0]!.parameters.generate_audio = true;
+    expect(() => mock.workflow.quote(plan)).toThrow(/audio/);
+    scene.pricing!.alternatives[0]!.parameters.generate_audio = false;
+    const { ticket } = mock.workflow.quote(plan);
+    expect(costRequests(mock).map((call) => call.args[2])).toEqual([
+      "fixture_video",
+      "video_alternative",
+    ]);
+    expect(ticket.resources[0]?.alternatives).toEqual([
+      { model: "video_alternative", estimate: creditUnits(1) },
+    ]);
+    await expect(mock.workflow.approve(plan, ticket, user)).rejects.toThrow(
+      /más caro/,
+    );
+    scene.pricing!.justification =
+      "La otra opción pierde la continuidad del personaje.";
+    await expect(
+      mock.workflow.approve(plan, mock.workflow.quote(plan).ticket, user),
+    ).resolves.toBeTypeOf("string");
+    expect(jobCreation(mock)).toHaveLength(0);
+  });
+
+  it("bloquea la CLI de pago si hay Unlimited apto y también el cambio de cero a un crédito", async () => {
+    let price = 1;
+    const mock = mockCli(root, { quote: () => ({ credits: price }) });
+    const plan = fixturePlan();
+    sceneOf(plan).pricing!.unlimited = "available";
+    await expect(mock.approve(plan)).rejects.toThrow(/Unlimited/);
+    price = 0;
+    const approved = await mock.workflow.approve(
+      plan,
+      mock.workflow.quote(plan).ticket,
+      {
+        by: "Operador",
+        evidence: "Permiso de uso gratuito",
+        max: 0,
+      },
+    );
+    price = 1;
+    await expect(mock.workflow.submit(plan, asset, approved)).rejects.toThrow(
+      /límite/,
+    );
+    expect(jobCreation(mock)).toHaveLength(0);
+  });
+
+  it("rechaza la aprobación creativa, la del agente, menciones, negativas, otro monto y otro proveedor", async () => {
+    const mock = mockCli(root);
+    const plan = fixturePlan();
+    const { ticket } = mock.workflow.quote(plan);
+    for (const evidence of [
+      "Dale",
+      "Apruebo la dirección creativa. Créalo con ElevenLabs y Higgsfield.",
+      "Se presupuestaron 2 créditos",
+      "No autorizo 2 créditos",
+      "¿Autorizo 2 créditos?",
+      "Autorizo 2 créditos si me muestras el piloto",
+      "Autorizo 20 créditos",
+      "Autorizo 2 créditos de ElevenLabs",
+    ]) {
+      await expect(
+        mock.workflow.approve(plan, ticket, { ...user, evidence }),
+      ).rejects.toThrow(/literal/);
+    }
+    await expect(
+      mock.workflow.approve(plan, ticket, {
+        ...user,
+        by: "Codex · registro del encargo",
+      }),
+    ).rejects.toThrow(/literal/);
+    expect(mock.ledger.read(fakeWorkspaceKey).approvals).toHaveLength(0);
+    expect(jobCreation(mock)).toHaveLength(0);
+  });
+
+  it("comprueba decimales y el precio individual incluso si sobra presupuesto", async () => {
+    let price = 1.5;
+    const mock = mockCli(root, { quote: () => ({ credits: price }) });
+    const plan = fixturePlan();
+    const { ticket } = mock.workflow.quote(plan);
+    const input = {
+      ...user,
+      max: creditUnits("2.5"),
+      evidence: "Apruebo hasta 2,5 créditos",
+    };
+    const approved = await mock.workflow.approve(plan, ticket, input);
+    await expect(mock.workflow.approve(plan, ticket, input)).rejects.toThrow(
+      /ya usada/,
+    );
+    price = 1.500001;
+    await expect(mock.workflow.submit(plan, asset, approved)).rejects.toThrow(
+      /límite/,
+    );
+    expect(jobCreation(mock)).toHaveLength(0);
+  });
+
+  it("mantiene el historial y bloquea permisos anteriores o editados", async () => {
+    const mock = mockCli(root);
+    const plan = fixturePlan();
+    const approved = await mock.approve(plan);
+    await mock.ledger.locked(fakeWorkspaceKey, (state, save) => {
+      state.approvals[0]!.evidence = "Dale";
+      save();
+    });
+    await expect(mock.workflow.submit(plan, asset, approved)).rejects.toThrow(
+      /aprobación/,
+    );
+    await mock.ledger.locked(fakeWorkspaceKey, (state, save) => {
+      const old = state.approvals[0]!;
+      delete old.approvedCredits;
+      delete old.quote.priorCommitments;
+      delete old.quote.resources[0]!.alternatives;
+      delete old.quote.resources[0]!.previousAttempt;
+      save();
+    });
+    await expect(mock.workflow.submit(plan, asset, approved)).rejects.toThrow(
+      /aprobación/,
+    );
+    expect(mock.ledger.read(fakeWorkspaceKey).approvals).toHaveLength(1);
+    expect(jobCreation(mock)).toHaveLength(0);
+  });
+
+  it("permite el lote autorizado sin sumar alternativas ni repetir recursos", async () => {
+    const mock = mockCli(root);
+    const plan = fixturePlan();
+    plan.scenes[1] = {
+      ...sceneOf(plan),
+      sceneId: "resultado",
+      assetId: "cierre",
+    };
+    const { ticket } = mock.workflow.quote(plan);
+    expect(costRequests(mock)).toHaveLength(4);
+    await expect(mock.workflow.approve(plan, ticket, user)).rejects.toThrow(
+      /no cubre/,
+    );
+    const approval = await mock.workflow.approve(plan, ticket, {
+      by: user.by,
+      max: creditUnits(4),
+      evidence: "Gasta los 4 créditos",
+    });
+    await mock.workflow.submit(plan, asset, approval);
+    await mock.workflow.submit(plan, "cierre", approval);
+    await expect(
+      mock.workflow.submit(plan, "cierre", approval),
+    ).rejects.toThrow(/intento/);
+    expect(jobCreation(mock).map((c) => c.args[2])).toEqual([
+      "z_image",
+      "z_image",
+    ]);
+  });
+
+  it("un reintento necesita una nueva cotización y aprobación por el monto adicional aunque sobre saldo", async () => {
+    const jobs = [fakeJob, fakeMedia];
+    const mock = mockCli(root, {
+      job: () => ({ id: fakeJob, status: "failed", job_type: "z_image" }),
+      create: () => [jobs.shift()],
+    });
+    const plan = fixturePlan();
+    const first = await mock.approve(plan, "10");
+    const { attempt } = await mock.workflow.submit(plan, asset, first);
+    await mock.workflow.refresh(prod, attempt);
+    await expect(
+      mock.workflow.submit(plan, asset, first, { retry: attempt }),
+    ).rejects.toThrow(/reintentos/);
+    const { ticket } = mock.workflow.quote(plan);
+    expect(ticket.priorCommitments).toBe(creditUnits(2));
+    await expect(mock.workflow.approve(plan, ticket, user)).rejects.toThrow(
+      /no cubre/,
+    );
+    const second = await mock.workflow.approve(plan, ticket, {
+      ...user,
+      max: creditUnits(4),
+    });
+    await mock.workflow.submit(plan, asset, second, { retry: attempt });
+    expect(jobCreation(mock)).toHaveLength(2);
+  });
+});
+
 describe("control de créditos Higgsfield", () => {
   it("bloquea cotización y recotización si caduca la aceptación creativa", async () => {
     const mock = mockCli(root);
