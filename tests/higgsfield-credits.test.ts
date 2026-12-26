@@ -46,6 +46,25 @@ const asset = "fondo";
 const prod = "higgsfield-test";
 
 describe("control de créditos Higgsfield", () => {
+  it("bloquea cotización y recotización si caduca la aceptación creativa", async () => {
+    const mock = mockCli(root);
+    const changed = () => {
+      throw new Error("Storyboard obsoleto");
+    };
+    expect(() => mock.workflow.quote(fixturePlan(), changed)).toThrow(
+      /obsoleto/,
+    );
+    expect(costRequests(mock)).toHaveLength(0);
+    const approval = await mock.approve();
+    const before = costRequests(mock).length;
+    await expect(
+      mock.workflow.submit(fixturePlan(), "fondo", approval, {
+        verifyCreative: changed,
+      }),
+    ).rejects.toThrow(/obsoleto/);
+    expect(costRequests(mock)).toHaveLength(before);
+    expect(jobCreation(mock)).toHaveLength(0);
+  });
   it("valida el ejemplo documentado contra todas las escenas de la plantilla", () => {
     const production = instantiateTemplate({
       id: example.productionId,

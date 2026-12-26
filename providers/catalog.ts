@@ -30,10 +30,11 @@ export const providerAvailability = {
       "CLI oficial de suscripción. Consulta production:higgsfield -- account y quote.",
   },
   elevenlabs: {
-    state: "pending",
+    state: "optional",
     estimateCents: null,
+    estimator: "credits",
     configuration:
-      "Credencial autorizada, voz con consentimiento y costos verificados.",
+      "MCP de ElevenLabs. Voz local predeterminada y preparación de estimaciones sin envío. Consulta node --import tsx scripts/narrator.ts status.",
   },
   comfyui: {
     state: "pending",

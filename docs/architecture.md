@@ -1,17 +1,18 @@
 # Arquitectura
 
-| Área           | Fuente de verdad                                   | Responsabilidad                                                             |
-| -------------- | -------------------------------------------------- | --------------------------------------------------------------------------- |
-| Contratos      | `src/contracts/`                                   | Modelos estrictos, presets y cronología común                               |
-| Producciones   | `productions/<id>/`                                | Brief, storyboard, manifest, decisiones y QA                                |
-| Marcas         | `brands/<id>/kit.json`                             | Identidad, tono, restricciones y tokens locales                             |
-| Recursos       | `public/productions/<id>/` y `public/brands/<id>/` | Archivos que Remotion resuelve con `staticFile()`                           |
-| Plantillas     | `templates/catalog.ts`                             | Seis recetas instanciables en formatos y FPS soportados                     |
-| Composición    | `src/Root.tsx`, `src/compositions/`                | Registro, escena aislada, transición y mezcla                               |
-| Diseño         | `src/components/`, `src/animation/`                | Layouts, tipografía, apertura, dispositivos, datos, subtítulos y movimiento |
-| Herramientas   | `scripts/`, `src/rendering/`                       | CLI local, selección, render y evidencias de QA                             |
-| Proveedores    | `providers/`                                       | Disponibilidad, presupuesto, importación y límites de integración           |
-| Especialidades | `agents/`                                          | Contratos de colaboración operativa                                         |
+| Área            | Fuente de verdad                                                | Responsabilidad                                                             |
+| --------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Contratos       | `src/contracts/`                                                | Modelos estrictos, presets y cronología común                               |
+| Producciones    | `productions/<id>/`                                             | Brief, storyboard, manifest, decisiones y QA                                |
+| Marcas          | `brands/<id>/kit.json`                                          | Identidad, tono, restricciones y tokens locales                             |
+| Estilo de reels | `brands/<marca>/reels.md` y `productions/<id>/reel-review.json` | Revisión por marca y pieza antes de crear, generar y exportar               |
+| Recursos        | `public/productions/<id>/` y `public/brands/<id>/`              | Archivos que Remotion resuelve con `staticFile()`                           |
+| Plantillas      | `templates/catalog.ts`                                          | Seis recetas instanciables en formatos y FPS soportados                     |
+| Composición     | `src/Root.tsx`, `src/compositions/`                             | Registro, escena aislada, transición y mezcla                               |
+| Diseño          | `src/components/`, `src/animation/`                             | Layouts, tipografía, apertura, dispositivos, datos, subtítulos y movimiento |
+| Herramientas    | `scripts/`, `src/rendering/`                                    | CLI local, selección, render y evidencias de QA                             |
+| Proveedores     | `providers/`                                                    | Disponibilidad, presupuesto, importación y límites de integración           |
+| Especialidades  | `agents/`                                                       | Contratos de colaboración operativa                                         |
 
 ## Registro y reloj
 

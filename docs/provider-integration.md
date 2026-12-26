@@ -7,12 +7,30 @@
 | Local y grabaciones aportadas | Operativo | Archivo local, permiso y fuente anotados                         |
 | Higgsfield                    | Opcional  | CLI oficial de suscripción, plan, saldo y aprobación en créditos |
 | fal.ai                        | Pendiente | Cuenta, modelo, costo y credencial aprobados                     |
-| ElevenLabs                    | Pendiente | Cuenta, modelo, consentimiento de voz y licencia                 |
+| ElevenLabs                    | Opcional  | Voz predeterminada por MCP y preparación local de estimaciones   |
 | ComfyUI                       | Pendiente | Servidor, modelos, workflow y licencias autorizados              |
 
 `production:import` incorpora un archivo local al namespace de la producción sin sobrescribir un homónimo. Imprime una entrada con origen y licencia. Completa su ID en `assets` y en escena, `audio` o `narration.track`. Revisa códec, encuadre y duración en la previsualización. Para una captura real, usa un entorno autorizado y evita datos de cliente innecesarios.
 
 Para futuras cotizaciones en USD, el máximo vigente queda en el manifest. Higgsfield usa un límite acumulado en créditos de la suscripción por producción y workspace. Las credenciales se manejan fuera del repositorio.
+
+## ElevenLabs MCP
+
+El [servidor oficial](https://elevenlabs.io/docs/eleven-api/resources/mcp-server) se autentica con OAuth en el cliente MCP. En este flujo, la voz es una preferencia privada de la copia local de Video Factory. El identificador, perfil y guiones de estimación quedan en `.video-factory/`, fuera de Git y de las composiciones de Studio. No guardes tokens en el proyecto.
+
+Desde la raíz de la copia del proyecto puedes consultar la voz elegida y comprobar qué narración corresponde a una pieza. Estos comandos trabajan sin red.
+
+```sh
+node --import tsx scripts/narrator.ts status
+node --import tsx scripts/narrator.ts plan ID
+```
+
+- Con `narration: null` se conserva el montaje sin voz. Con `narration.track` se usa esa grabación.
+- En una pieza con `narration.script` y sin pista, `plan` selecciona la voz predeterminada, informa los caracteres y calcula una huella del guion, la voz y la producción. Si el perfil falta, se detiene sin sustituir la voz.
+- Para configurar otra copia, conecta el espacio autorizado y consulta `voices_list_mine`. Identifica la voz propia por su ID, comprueba el consentimiento y que no requiera verificación. Pasa solo el objeto de esa voz como JSON por la entrada estándar de `node --import tsx scripts/narrator.ts select`. Comprueba el nombre con `status`.
+- Para preparar una estimación, usa `node --import tsx scripts/narrator.ts prepare ID MODELO` con el ID del modelo elegido. Genera un archivo JSON privado para `creative_generate_speech` con `estimate_only` activado y una toma. No realiza ninguna llamada al proveedor.
+
+Antes de transmitir texto verifica la voz por ID en el espacio correcto y el permiso para compartir el guion. Si el usuario autoriza cotizar, revisa la estimación del MCP para la voz, guion, modelo y número de tomas vigentes. Generar audio requiere autorización aparte del costo. Evita reintentos automáticos. La preferencia local y el acceso OAuth no conceden presupuesto. Tras aprobar el resultado, conserva el audio, el comprobante del costo y los derechos de uso, importa la pista y registra `narration.track`. Las siguientes ediciones reutilizan la grabación.
 
 ## Higgsfield CLI
 
@@ -50,6 +68,14 @@ Para un medio ya alojado, anota el rol, UUID exacto y `authorization` con `works
 
 ```sh
 npm run production:higgsfield -- plan demo-hibrida
+npm run production:board -- demo-hibrida
+```
+
+Revisa cada escena del [storyboard local](revision-y-edicion.md) con su responsable. Si cambia el plan privado o la producción, actualiza el tablero y resuelve las escenas pendientes. Para `quote`, `approve` y `submit` se exige aceptación creativa vigente. Si se retira o modifica, vuelve a revisar y cotizar. Las cotizaciones anteriores sin registro de revisión no sirven para autorizar envíos. La decisión creativa es independiente de los permisos sobre prompts, medios, gasto y entrega.
+
+Solo si corresponde solicitar una cotización al proveedor, ejecuta en otra terminal el siguiente comando.
+
+```sh
 npm run production:higgsfield -- quote demo-hibrida
 ```
 

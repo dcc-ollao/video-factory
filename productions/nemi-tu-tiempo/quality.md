@@ -34,7 +34,7 @@ El texto del abono refleja que el cobro depende de su configuración. La disponi
 
 ## Animatic de aprobación
 
-El informe y las hojas del animatic se conservan como referencia histórica. La ruta de trabajo del MP4 contiene ahora el render de fase 1. La composición editable se abrió en [Remotion Studio](http://localhost:3000/nemi-tu-tiempo). En esta etapa se cotizaron las dos alternativas con un saldo constante.
+El informe y las hojas del animatic se conservan como referencia histórica. La ruta de trabajo del MP4 contiene el último render local. La composición editable se abrió en [Remotion Studio](http://localhost:3000/nemi-tu-tiempo). En esta etapa se cotizaron las dos alternativas con un saldo constante.
 
 - `npm run check` validó TypeScript, ESLint, cinco kits y dos producciones. Pasaron las 26 pruebas de `npm test`.
 - FFprobe y FFmpeg verificaron H.264, 1080 × 1920, 30 FPS y los 720 fotogramas de 24 s. Audio original AAC estéreo a 48 kHz, −18,8 LUFS integrados y −3,5 dBFS de pico verdadero. No se detectaron tramos negros ni silencios prolongados según `production:qa`.
@@ -49,3 +49,13 @@ El informe y las hojas del animatic se conservan como referencia histórica. La 
 - [Contacto de agenda y abono](../../output/qa/nemi-tu-tiempo/run-q7zvdj/contact-02.png)
 - [Contacto de recordatorio y cierre](../../output/qa/nemi-tu-tiempo/run-q7zvdj/contact-03.png)
 - [Verificación de ambas cotizaciones](../../output/nemi-tu-tiempo/verificacion-cotizaciones.json)
+
+
+## Verificación local de las fases 2 a 5
+
+La regresión pasó 45 pruebas. Studio validó 124 muestras de Nemi y 119 del showreel sin errores de página ni desbordes en los elementos marcados. Se inspeccionaron 35 fotogramas repartidos en tres hojas, incluidos los cortes. Los titulares del retrato y el abono aparecen completos una vez terminada la entrada. El cierre muestra la marca y nemi.cl.
+
+- H.264 de 1080 × 1920, 720 fotogramas a 30 FPS y 24 s. Audio AAC a −18,8 LUFS y pico verdadero de −3,5 dBFS. Comparado con el archivo local de fase 1, el audio decodificado fue idéntico y el SSIM global de la imagen fue 0,999902.
+- Dos procesos en un Mac repartieron seis fotogramas y el tablero los importó sin render adicional. Se conservaron pendientes las seis decisiones creativas. La prueba de máscara sobre el montaje compuesto conserva elementos del texto y del sillón. No se incorporó a la pieza.
+- Cero créditos nuevos y ningún envío externo de medios. Persisten las comprobaciones de marca, contenido, derechos, imagen, sonido y entrega. La pieza continúa en previsualización.
+- Evidencia local en `output/qa/nemi-tu-tiempo/run-C0Cdod/`, `output/evidence/mac/phase2-5/` y `output/boards/nemi-tu-tiempo/`.

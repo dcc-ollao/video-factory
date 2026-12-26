@@ -16,6 +16,8 @@ import { getReviewFrames } from "../src/contracts/timeline";
 import { selectFrames } from "../src/rendering/selection";
 import { reviewFrames, stillName } from "./media-qa";
 import { readProduction } from "./registry";
+import { requireStyle } from "./reel-style";
+import { StyleError } from "../src/contracts/reel-style";
 import { hash, listRuns, snapshot } from "./runs";
 
 export const areas = [
@@ -86,6 +88,12 @@ export function releaseStatus(id: string) {
   const selected = digest(selection);
   const master = `output/${id}.mp4`;
   const technical: string[] = [];
+  try {
+    requireStyle(production);
+  } catch (error) {
+    if (!(error instanceof StyleError)) throw error;
+    technical.push(error.message);
+  }
   if (
     render?.status !== "passed" ||
     !render.endedAt ||

@@ -17,3 +17,6 @@ Thumbs.db
 /productions/*/higgsfield-plan.json
 /productions/*/higgsfield-private/
 /public/productions/*/higgsfield/
+
+# Perfil de narración y guiones privados
+/.video-factory/

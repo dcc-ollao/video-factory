@@ -1,7 +1,14 @@
 import "@fontsource-variable/manrope/wght.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import { Fragment } from "react";
-import { Composition, Folder, type CalculateMetadataFunction } from "remotion";
+import {
+  Composition,
+  Folder,
+  getRemotionEnvironment,
+  type CalculateMetadataFunction,
+} from "remotion";
+import { needsReelStyle } from "./contracts/reel-style";
+import { verifyBundledStyle } from "./rendering/reel-style";
 import { ProductionVideo } from "./compositions/Production";
 import {
   brandSchema,
@@ -54,16 +61,45 @@ const examples = templateNames.map((template) => ({
   }),
 }));
 
-const metadata: CalculateMetadataFunction<ProductionProps> = ({ props }) => {
-  const { production, sceneId } = productionPropsSchema.parse(props);
-  return {
-    ...production.resolution,
-    fps: production.fps,
-    durationInFrames:
-      production.scenes.find((scene) => scene.id === sceneId)?.durationFrames ??
-      production.durationFrames,
+function metadata(
+  registered: Production,
+  sample: boolean,
+): CalculateMetadataFunction<ProductionProps> {
+  return async ({ props }) => {
+    const { production, sceneId } = productionPropsSchema.parse(props);
+    if (
+      production.id !== registered.id ||
+      production.brandId !== registered.brandId
+    )
+      throw new Error(
+        "El ID y la marca deben coincidir con los de la composición registrada.",
+      );
+    if (needsReelStyle(registered) || needsReelStyle(production)) {
+      if (!sample) await verifyBundledStyle(production);
+      else if (JSON.stringify(registered) !== JSON.stringify(production))
+        throw new Error(
+          "Crea una producción y revisa la guía antes de personalizar esta plantilla.",
+        );
+    }
+    return {
+      ...production.resolution,
+      fps: production.fps,
+      durationInFrames:
+        production.scenes.find((scene) => scene.id === sceneId)
+          ?.durationFrames ?? production.durationFrames,
+    };
   };
-};
+}
+
+// La lista de composiciones también solicita metadatos en modo render.
+// Solo se impide generar fotogramas de la muestra, no consultar el catálogo.
+function ReelExample(props: ProductionProps) {
+  if (getRemotionEnvironment().isRendering)
+    throw new Error(
+      "Reel bloqueado · Crea una producción y revisa la guía para exportar la plantilla.",
+    );
+  return <ProductionVideo {...props} />;
+}
 
 function registration(
   production: Production,
@@ -79,8 +115,12 @@ function registration(
     <Composition
       key={id}
       id={id}
-      component={ProductionVideo}
-      calculateMetadata={metadata}
+      component={
+        alternativeId && needsReelStyle(production)
+          ? ReelExample
+          : ProductionVideo
+      }
+      calculateMetadata={metadata(production, Boolean(alternativeId))}
       defaultProps={props}
       {...production.resolution}
       fps={production.fps}

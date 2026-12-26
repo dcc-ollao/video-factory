@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Video Factory · Storyboard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      background: #f6f6f0;
+      color: #123c34;
+      font: 15px/1.45 system-ui;
+      max-width: 1360px;
+      padding: 22px 4%;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding-bottom: 15px;
+      border-bottom: 1px solid #b9c7bf;
+    }
+    small,
+    .tag {
+      font:
+        12px ui-monospace,
+        monospace;
+      letter-spacing: 0.05em;
+    }
+    h1,
+    h2 {
+      font: normal clamp(30px, 4vw, 57px)/1.04 Georgia;
+      letter-spacing: -0.045em;
+      margin: 20px 0;
+    }
+    h2 {
+      font-size: 32px;
+      margin: 9px 0;
+    }
+    p {
+      margin: 5px 0 13px;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #c2ccc4;
+      border-radius: 8px;
+      padding: 9px 12px;
+      background: #fff;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover,
+    button:focus-visible,
+    button[aria-pressed="true"] {
+      border-color: #0c6d50;
+      box-shadow: 0 0 0 2px #0c6d50;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    textarea,
+    input {
+      width: 100%;
+      resize: vertical;
+    }
+    select {
+      max-width: 100%;
+    }
+    label {
+      display: block;
+      margin: 9px 0;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3%;
+      border-top: 1px solid #b9c7bf;
+      margin-top: 18px;
+      padding-top: 20px;
+    }
+    .frames {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      justify-content: center;
+      min-width: 0;
+      background: #143a33;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    figure {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      text-align: center;
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      object-fit: contain;
+      max-height: 66vh;
+      border-radius: 7px;
+    }
+    figcaption {
+      font:
+        12px ui-monospace,
+        monospace;
+      color: white;
+      padding-top: 9px;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 9px;
+      padding-top: 14px;
+    }
+    nav button {
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      text-align: left;
+      border-radius: 10px;
+    }
+    nav img {
+      width: 100%;
+      display: block;
+      height: 132px;
+      object-fit: contain;
+      background: #143a33;
+    }
+    nav strong {
+      display: block;
+      font-size: 13px;
+      margin: 6px 9px;
+      overflow-wrap: anywhere;
+    }
+    nav span {
+      font-size: 11px;
+      display: block;
+      padding: 4px 9px;
+      background: #e5e9e1;
+    }
+    .approve {
+      background: #c8ebce;
+    }
+    .changes,
+    .stale,
+    .alternative {
+      background: #ffe1c3;
+    }
+    .primary {
+      color: #fff;
+      background: #065541;
+      border: none;
+    }
+    #buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    #buttons button {
+      font-size: 13px;
+    }
+    .tag {
+      padding: 7px 11px;
+      border-radius: 40px;
+      border: 1px solid #afbcac;
+    }
+    #message {
+      font-weight: 600;
+      color: #8e381a;
+    }
+    #details p,
+    #history {
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+    article {
+      border-top: 1px solid #b9c7bf;
+      padding: 10px 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #history {
+      margin-top: 20px;
+    }
+    footer {
+      margin-top: 24px;
+      border-top: 1px solid #b9c7bf;
+      padding: 16px 0;
+      font-size: 13px;
+    }
+    #diff {
+      color: #7a3a15;
+    }
+    #progress {
+      font-weight: 650;
+    }
+    @media (max-width: 760px) {
+      section {
+        display: block;
+      }
+      nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      nav img {
+        height: 112px;
+      }
+      .frames {
+        margin-bottom: 18px;
+      }
+      figure img {
+        max-height: 50vh;
+      }
+    }
+  </style>
+  <header>
+    <strong>Video Factory &nbsp; / &nbsp; Storyboard</strong
+    ><small>REVISIÓN CREATIVA · LOCAL</small>
+  </header>
+  <h1 id="title">Cargando storyboard…</h1>
+  <div class="row">
+    <span id="progress"></span>
+    <div>
+      <label
+        >Comparar con
+        <select id="compare"></select
+      ></label>
+    </div>
+  </div>
+  <p id="message" role="status"></p>
+  <nav id="scenes" aria-label="Escenas"></nav>
+  <section>
+    <div>
+      <div class="frames" id="frames"></div>
+      <p id="diff"></p>
+    </div>
+    <div>
+      <div class="row">
+        <small id="time"></small><span id="state" class="tag"></span>
+      </div>
+      <h2 id="heading"></h2>
+      <p id="copy"></p>
+      <div id="details"></div>
+      <label
+        >Responsable<input
+          id="by"
+          autocomplete="name"
+          maxlength="100"
+          placeholder="Tu nombre"
+      /></label>
+      <label
+        >Comentario<textarea
+          id="comment"
+          rows="3"
+          maxlength="2000"
+          placeholder="Describe el cambio o deja una observación"
+        ></textarea>
+      </label>
+      <div id="buttons">
+        <button data-action="comment">Comentar</button
+        ><button data-action="alternative">Pedir alternativa</button
+        ><button data-action="changes">Pedir cambios</button
+        ><button data-action="approve" class="primary">Aprobar escena</button
+        ><button data-action="reset">Retirar aprobación</button>
+      </div>
+      <div id="history"></div>
+    </div>
+  </section>
+  <footer>
+    Las decisiones se guardan en este equipo. Aprobar el storyboard permite
+    pasar a la cotización. El gasto y la entrega requieren autorizaciones
+    independientes.
+  </footer>
+  <script src="/board.js"></script>
+</html>

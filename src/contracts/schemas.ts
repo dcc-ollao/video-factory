@@ -223,7 +223,7 @@ export const sceneSchema = z.strictObject({
   headline: z.array(text.max(100)).min(1).max(3),
   copy: text.max(240).optional(),
   assetIds: z.array(slug).max(1),
-  display: z.enum(["phone", "browser", "desktop"]).optional(),
+  display: z.enum(["phone", "browser", "desktop", "cube"]).optional(),
   metrics: z
     .array(
       z.strictObject({
@@ -365,6 +365,14 @@ export const productionSchema = z
     let total = 0;
     let incoming = 0;
     scenes.forEach((scene, index) => {
+      if (
+        scene.display === "cube" &&
+        (scene.kind !== "product" || scene.assetIds.length)
+      )
+        issue(
+          ["scenes", index, "display"],
+          "El cubo se usa en producto, sin recurso visual adjunto.",
+        );
       const next = scenes[index + 1];
       const overlap = scene.transition?.durationFrames ?? 0;
       if (

@@ -2,6 +2,14 @@
 
 Este repositorio convierte briefs en videos editables con Remotion. Usa Node, React, TypeScript estricto, Zod, FFmpeg y FFprobe. Empieza con [README](README.md) y aplica [el flujo de producción](docs/production-workflow.md) al crear o editar una pieza.
 
+## Revisión obligatoria antes de cada reel
+
+1. Antes de proponer el concepto, escribir el guion, crear la producción o generar recursos, identifica la marca y asigna un ID nuevo a cada reel. Lee el kit y la guía completa con `npm run production:style -- read ID --brand MARCA`. Revisa [Nemi](brands/nemi/reels.md) para su humor, ritmo y voz de los dos primeros reels o [Satoru Tech](brands/satoru-tech/reels.md) para su tono, paleta y tipografía. Para otras marcas exige su propia `brands/<marca>/reels.md`.
+2. Registra tú mismo la revisión con [`production:style -- confirm`](docs/production-workflow.md#revisión-obligatoria-de-estilo). Incluye tu identidad real como revisor, una cita de la guía y la decisión concreta que aplicarás a este reel. Trasládala al brief. No atribuyas la revisión al usuario ni simules una aprobación. Si falta una guía, el registro es inválido o cambió la guía, detén la generación hasta resolverlo.
+3. Comprueba `npm run production:style -- check ID` antes de reanudar un reel, pedir imágenes, voz o video mediante herramientas externas, renderizar una variante o exportar. Usa el mismo control para escenas, pruebas, encargos en cola y montajes personalizados. No reutilices la revisión de otra pieza ni uses plantillas, cambios de formato o scripts externos para eludirla. La revisión de estilo es independiente de los permisos de gasto, derechos, entrega y publicación.
+
+## Producción y calidad
+
 - Usa [el catálogo](templates/catalog.ts) para empezar y amplía `src/compositions/scenes/` cuando un brief lo requiera. Comparte sistemas visuales en `src/components/` y usa tiempos y easing en `src/animation/`.
 - Conserva `productions/<id>/manifest.json` como fuente de verdad del montaje. Actualiza brief, storyboard, decisiones y calidad dentro de la misma carpeta. El tiempo se expresa en fotogramas y se resta cada solapamiento saliente una vez.
 - Lee `brands/<id>/kit.json` para los tokens, restricciones y procedencia del trabajo. Coloca recursos en `public/productions/<id>/` y recursos compartidos autorizados en `public/brands/<id>/`. Registra fuente, licencia y parámetros en los contratos. Los kits de Nemi, Satoru Tech y Brif son provisionales.

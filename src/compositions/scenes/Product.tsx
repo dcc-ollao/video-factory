@@ -1,3 +1,4 @@
+import { ProductCube } from "../../components/ProductCube";
 import { Device, ProductIllustration } from "../../components/Device";
 import { palette, useStage } from "../../components/Stage";
 import {
@@ -40,27 +41,37 @@ export function Product({ brand, production, scene, asset }: SceneProps) {
             : `${12 + (captionSpace / availableHeight) * 100}%`,
         }}
       >
-        <Device
-          type={scene.display ?? "browser"}
-          ink={brand.tokens.ink}
-          paper={brand.tokens.paper}
-          accent={brand.tokens.accent}
-        >
-          {asset ? (
-            <VisualAsset
-              asset={asset}
-              productionId={production.id}
-              fit="contain"
-            />
-          ) : (
-            <ProductIllustration
-              ink={brand.tokens.ink}
-              paper={brand.tokens.paper}
-              accent={brand.tokens.accent}
-              value={scene.metrics?.[0]?.value}
-            />
-          )}
-        </Device>
+        {scene.display === "cube" ? (
+          <ProductCube
+            brand={brand}
+            size={Math.min(
+              availableWidth * (split ? 0.26 : 0.47),
+              availableHeight * (split ? 0.42 : 0.265),
+            )}
+          />
+        ) : (
+          <Device
+            type={scene.display ?? "browser"}
+            ink={brand.tokens.ink}
+            paper={brand.tokens.paper}
+            accent={brand.tokens.accent}
+          >
+            {asset ? (
+              <VisualAsset
+                asset={asset}
+                productionId={production.id}
+                fit="contain"
+              />
+            ) : (
+              <ProductIllustration
+                ink={brand.tokens.ink}
+                paper={brand.tokens.paper}
+                accent={brand.tokens.accent}
+                value={scene.metrics?.[0]?.value}
+              />
+            )}
+          </Device>
+        )}
       </div>
       <SupportingCopy
         text={scene.copy}

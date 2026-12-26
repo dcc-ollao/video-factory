@@ -55,7 +55,7 @@ export function knownJob(attempt: Attempt) {
 
 export function createWorkflow(cli: HiggsfieldCli, ledger: Ledger) {
   return {
-    quote(plan: Plan) {
+    quote(plan: Plan, verifyCreative?: () => void) {
       const workspace = cli.workspace();
       verifyReferenceScope(plan, workspace.key);
       const requests = plan.scenes.filter(
@@ -76,12 +76,15 @@ export function createWorkflow(cli: HiggsfieldCli, ledger: Ledger) {
           throw new Error("No se pudo verificar el modelo del recurso.");
         return { scene, ...prepareGeneration(scene, model) };
       });
-      const resources = prepared.map(({ scene, args, fingerprint }) => ({
-        assetId: scene.assetId,
-        sceneId: scene.sceneId,
-        fingerprint,
-        estimate: cli.quote(workspace.id, scene.model, args),
-      }));
+      const resources = prepared.map(({ scene, args, fingerprint }) => {
+        verifyCreative?.();
+        return {
+          assetId: scene.assetId,
+          sceneId: scene.sceneId,
+          fingerprint,
+          estimate: cli.quote(workspace.id, scene.model, args),
+        };
+      });
       const current = cli.workspace(workspace.id);
       const state = ledger.read(workspace.key);
       return {
@@ -158,7 +161,11 @@ export function createWorkflow(cli: HiggsfieldCli, ledger: Ledger) {
       plan: Plan,
       asset: string,
       approvalId: string,
-      options: { retry?: string; verifyAvailable?: () => void } = {},
+      options: {
+        retry?: string;
+        verifyAvailable?: () => void;
+        verifyCreative?: () => void;
+      } = {},
     ) {
       const workspace = cli.workspace();
       return ledger.locked(workspace.key, (state, save) => {
@@ -219,6 +226,7 @@ export function createWorkflow(cli: HiggsfieldCli, ledger: Ledger) {
           throw new Error(
             "El esquema o los parámetros efectivos cambiaron. Cotiza y aprueba el plan de nuevo.",
           );
+        options.verifyCreative?.();
         const estimate = cli.quote(workspace.id, request.model, args);
         const total = addUnits([
           productionCommitments(state, plan.productionId),

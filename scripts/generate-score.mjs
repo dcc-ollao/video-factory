@@ -1,11 +1,17 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const sampleRate = 48_000;
-const seconds = 25;
-const count = sampleRate * seconds;
+const custom = process.argv[2];
+const seconds = custom ? Number(process.argv[3]) : 25;
+if (!Number.isFinite(seconds) || seconds < 1 || seconds > 300)
+  throw new Error("Duración de partitura entre 1 y 300 segundos.");
+if (custom && existsSync(custom))
+  throw new Error("Ya existe la pista de salida.");
+const ending = seconds - 3.95;
+const count = Math.round(sampleRate * seconds);
 const tau = 2 * Math.PI;
 const sine = (hz, t) => Math.sin(tau * hz * t);
 const beatsPerSecond = 2;
@@ -60,10 +66,10 @@ for (let index = 0; index < count; index++) {
       Math.min(1, accent * 190)
     : 0;
   const close =
-    t > 21.05
-      ? (1 - Math.exp(-11 * (t - 21.05))) * Math.exp(-0.68 * (t - 21.05))
+    t > ending
+      ? (1 - Math.exp(-11 * (t - ending))) * Math.exp(-0.68 * (t - ending))
       : 0;
-  const rhythm = Math.min(1, Math.max(0, (24.6 - t) * 1.2));
+  const rhythm = Math.min(1, Math.max(0, (seconds - 0.4 - t) * 1.2));
   const envelope = Math.min(1, t * 33, (seconds - t) * 4);
   const center = (kick + snare + tick + bass + pluck + pulse) * rhythm;
 
@@ -91,12 +97,14 @@ for (let index = 0; index < mix.length; index++)
     Math.round(((mix[index] * 0.83) / peak) * 32767),
     index * 2,
   );
-const output = fileURLToPath(
-  new URL(
-    "../public/productions/video-factory-showreel/score.mp3",
-    import.meta.url,
-  ),
-);
+const output =
+  custom ??
+  fileURLToPath(
+    new URL(
+      "../public/productions/video-factory-showreel/score.mp3",
+      import.meta.url,
+    ),
+  );
 mkdirSync(dirname(output), { recursive: true });
 const result = spawnSync(
   "ffmpeg",
@@ -104,7 +112,7 @@ const result = spawnSync(
     "-hide_banner",
     "-loglevel",
     "error",
-    "-y",
+    custom ? "-n" : "-y",
     "-f",
     "s16le",
     "-ar",

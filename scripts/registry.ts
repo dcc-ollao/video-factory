@@ -20,6 +20,7 @@ import {
   verifyLocalFile,
 } from "../providers/local";
 import { probeAsset } from "../providers/probe";
+import { requireStyle, reviewFile } from "./reel-style";
 
 function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
@@ -81,14 +82,19 @@ export function validateRegistry() {
 }
 
 export function createProduction(production: Production) {
+  const review = requireStyle(production);
   const folder = join("productions", production.id);
   mkdirSync("productions", { recursive: true });
-  if (existsSync(folder))
-    throw new Error(`Ya existe una producción: ${production.id}.`);
-  mkdirSync(folder);
+  if (existsSync(folder)) {
+    if (!review || readdirSync(folder).some((name) => name !== reviewFile))
+      throw new Error(`Ya existe una producción: ${production.id}.`);
+  } else mkdirSync(folder);
+  const style = review
+    ? `\n\n## Estilo del reel\n\n[Revisión de la guía](reel-review.json) · ${review.application}`
+    : "";
   const files = {
     "manifest.json": JSON.stringify(production, null, 2),
-    "brief.md": `# ${production.title}\n\n${production.objective}\n\nPúblico: ${production.audience}\n\nMensaje: ${production.message}\n\n## Dirección\n\n${production.creativeDirection}`,
+    "brief.md": `# ${production.title}\n\n${production.objective}\n\nPúblico: ${production.audience}\n\nMensaje: ${production.message}\n\n## Dirección\n\n${production.creativeDirection}${style}`,
     "storyboard.md":
       "# Storyboard\n\n" +
       production.storyboard

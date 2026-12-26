@@ -1,10 +1,7 @@
 import { Audio } from "@remotion/media";
 import { TransitionSeries } from "@remotion/transitions";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
-import {
-  NemiScene,
-  nemiSceneIds,
-} from "../../productions/nemi-tu-tiempo/NemiScene";
+import { sceneExtension } from "../extensions";
 import { BrandFonts } from "../components/BrandFonts";
 import { Stage } from "../components/Stage";
 import { Captions } from "../components/Typography";
@@ -33,16 +30,16 @@ function SceneView({
 }: Omit<ProductionProps, "sceneId"> & { scene: Scene }) {
   const Component = sceneComponents[scene.kind];
   const asset = production.assets.find((item) => item.id === scene.assetIds[0]);
-  if (production.id === "nemi-tu-tiempo" && nemiSceneIds.has(scene.id)) {
+  const Extension = sceneExtension(production.id, scene.id);
+  if (Extension)
     return (
-      <NemiScene
+      <Extension
         brand={brand}
         production={production}
         scene={scene}
         asset={asset}
       />
     );
-  }
   return (
     <Stage brand={brand} production={production} scene={scene}>
       <Component

@@ -23,7 +23,11 @@ El showreel dura 25 s y es vertical, a 1080 × 1920 y 30 FPS. El [informe de cal
 
 Indica marca, objetivo, audiencia, mensaje, plataforma, duración y recursos autorizados. Añade el cierre esperado, las restricciones y quién aprueba la vista previa. El agente puede empezar con una plantilla y ajustar el manifest o crear nuevas escenas en React cuando el brief lo requiera.
 
+**Antes de cualquier reel**, completa la [revisión obligatoria de estilo](docs/production-workflow.md#revisión-obligatoria-de-estilo). La persona o agente que prepara el reel lee la guía y registra una cita y una decisión para ese ID. En el ejemplo, sustituye CLAVE por el valor que devuelve la lectura.
+
 ```sh
+npm run production:style -- read informes --brand video-factory
+npm run production:style -- confirm informes --brand video-factory --key CLAVE --by "Codex" --reference "Usar frases breves y activas." --apply "Presentar la exportación con un verbo por pantalla y señalar en rojo dónde guardar el informe."
 npm run production:new -- informes --template product-demo --brand video-factory --format vertical --fps 30
 npm run production:validate -- informes
 npm run production:preview -- informes --scene demo --frame 60
@@ -94,6 +98,12 @@ npm run production:import -- informes --asset captura --kind video --file "./gra
 ```
 
 `npm run production:providers` muestra los recursos disponibles y las integraciones pendientes. `npm run production:qa -- ID` inspecciona el archivo técnico y genera un informe, fotogramas y hojas de contacto. Con Studio encendido, `npm run studio:qa` automatiza la verificación del showreel y el acceso a las muestras. `npm run production:smoke` prueba creación, importación, fuente, subtítulo y render parcial con un recurso sintético.
+
+### Storyboard, edición y pilotos locales
+
+Ejecuta `npm run production:tools -- doctor` para revisar el entorno y `npm run production:board -- ID` para abrir el [storyboard local](http://127.0.0.1:4317/). Permite comparar versiones, comentar y aprobar escena por escena. La cotización de una producción requiere una revisión creativa vigente.
+
+Consulta la [guía de revisión y edición](docs/revision-y-edicion.md) para preparar tomas de una grabación, transcribir en local, añadir planos de apoyo, mezclar música, exportar subtítulos y FCPXML, renderizar cambios o repartir fotogramas entre trabajadores. Incluye dependencias opcionales, límites de los pilotos y ejemplos.
 
 ### Revisión y entrega local
 

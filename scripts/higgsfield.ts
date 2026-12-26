@@ -28,6 +28,7 @@ import {
   digest,
 } from "../providers/higgsfield/units";
 import { createWorkflow } from "../providers/higgsfield/workflow";
+import { requireCreative } from "./board";
 import { readProduction } from "./registry";
 
 const usage = [
@@ -220,6 +221,21 @@ async function main() {
       })),
     });
   }
+  const creative =
+    productionId && ["quote", "approve", "submit"].includes(name)
+      ? requireCreative(productionId)
+      : undefined;
+  const reviewedPlan = creative ? readPlan(name === "quote") : undefined;
+  const verifyCreative = () => {
+    if (
+      !productionId ||
+      !reviewedPlan ||
+      digest(readPlan()) !== digest(reviewedPlan) ||
+      creative !== requireCreative(productionId)
+    )
+      throw new Error("El storyboard o el plan cambió durante la revisión.");
+  };
+  if (creative) verifyCreative();
   const cli = connectCli();
   if (name === "live-check") return print(liveCheck(cli));
   if (name === "account" || name === "catalog" || name === "model") {
@@ -240,15 +256,26 @@ async function main() {
     );
   }
   if (!productionId) throw new Error("Indica el ID de la producción.");
+  const binding = (key: string) =>
+    join("output", "higgsfield", productionId, "creative-" + key + ".json");
+  const verifyReview = (key: string) => {
+    if (
+      !existsSync(binding(key)) ||
+      readJson(binding(key)) !== requireCreative(productionId)
+    )
+      throw new Error("La aceptación creativa cambió. Vuelve a cotizar.");
+  };
   const ledger = new Ledger();
   const workflow = createWorkflow(cli, ledger);
   const media = createMediaWorkflow(cli, ledger);
   if (name === "quote") {
     const { ticket, reserved, committed, resources } = workflow.quote(
-      readPlan(true),
+      reviewedPlan!,
+      verifyCreative,
     );
     const quote = digest(ticket);
     atomicJson(ticketFile(productionId, quote), ticket);
+    atomicJson(binding(quote), creative);
     return print({
       quote,
       workspace: ticket.workspace,
@@ -270,6 +297,7 @@ async function main() {
   }
   if (name === "approve") {
     const hash = hashSchema.parse(required("quote"));
+    verifyReview(hash);
     const file = ticketFile(productionId, hash);
     if (!existsSync(file))
       throw new Error("No se encontró esa cotización de esta producción.");
@@ -277,26 +305,31 @@ async function main() {
     if (digest(ticket) !== hash)
       throw new Error("La cotización cambió después de emitirse.");
     const approvedMax = creditUnits(required("max-credits"));
-    return print({
-      approval: await workflow.approve(readPlan(), ticket, {
-        max: approvedMax,
-        by: required("by"),
-        evidence: required("evidence"),
-      }),
-      maxCredits: credits(approvedMax),
+    verifyCreative();
+    const approval = await workflow.approve(reviewedPlan!, ticket, {
+      max: approvedMax,
+      by: required("by"),
+      evidence: required("evidence"),
     });
+    atomicJson(binding(approval), creative);
+    return print({ approval, maxCredits: credits(approvedMax) });
   }
   if (name === "submit") {
+    verifyReview(hashSchema.parse(required("approval")));
     const retry = values.retry ? providerId.parse(values.retry) : undefined;
     const assetId = slug.parse(second);
     const { estimate, ...result } = await workflow.submit(
-      readPlan(),
+      reviewedPlan!,
       assetId,
       hashSchema.parse(required("approval")),
       {
         retry,
-        verifyAvailable: () =>
-          verifyAvailableAssetIds(readProduction(productionId), [assetId]),
+        verifyCreative,
+        verifyAvailable: () => {
+          verifyCreative();
+          verifyReview(hashSchema.parse(required("approval")));
+          verifyAvailableAssetIds(readProduction(productionId), [assetId]);
+        },
       },
     );
     return print({ ...result, quotedCredits: credits(estimate) });

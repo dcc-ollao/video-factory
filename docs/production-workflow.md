@@ -15,13 +15,40 @@
 | Calidad                  | Informe técnico, hojas de contacto revisadas y observaciones en `quality.md`                |
 | Entrega                  | Ruta del MP4 y estado de aceptación, con pendientes explícitos                              |
 
-Crea el directorio con `npm run production:new -- ID`. Empieza por los entregables de la primera fila y avanza cuando exista evidencia de cada etapa. Usa los [seis roles](../agents/README.md) para clarificar quién recibe y entrega cada artefacto.
+En un reel, completa primero la revisión de estilo que sigue. Crea la producción con `npm run production:new -- ID --brand MARCA`. Empieza por los entregables de la primera fila y avanza cuando exista evidencia de cada etapa. Usa los [seis roles](../agents/README.md) para clarificar quién recibe y entrega cada artefacto.
+
+## Revisión obligatoria de estilo
+
+Antes de crear un reel, el responsable de producción lee la guía completa de la marca y registra una decisión para esa pieza. Para [Nemi](../brands/nemi/reels.md) toma como referencia el humor y la locución de los dos primeros reels. Para [Satoru Tech](../brands/satoru-tech/reels.md) aplica su paleta, tipografía y tono. Cada marca necesita su propia guía. La [demo](../brands/video-factory/reels.md) tiene una independiente.
+
+Ejemplo para un ID nuevo en macOS, Linux o PowerShell. Ejecuta la primera línea, lee la guía y sustituye CLAVE por el valor de esa lectura. Adapta la cita y la decisión al encargo.
+
+```sh
+npm run production:style -- read nemi-cafe --brand nemi
+npm run production:style -- confirm nemi-cafe --brand nemi --key CLAVE --by "Codex" --reference "Abrir con una pregunta que se pueda dibujar." --apply "Mostrar a la kinesióloga con ocho brazos contestando mensajes y dejar una pausa antes del remate sobre el café."
+npm run production:new -- nemi-cafe --brand nemi --template instagram-reel
+npm run production:style -- check nemi-cafe
+```
+
+- La lectura crea una clave de un solo uso en `.video-factory/style/` que queda fuera de Git. La confirmación exige una cita literal de al menos 12 caracteres y una explicación propia de al menos 30. Guarda la revisión en `productions/<id>/reel-review.json`. Incluye ese archivo en Git con la producción. Usa solo información que se pueda guardar en el repositorio.
+- Para un montaje existente, usa `read` y `confirm` con su ID, sin volver a crearlo. La marca se toma del manifest. Repite la lectura si cambias de guía o de marca. Actualiza el brief cuando cambie la dirección. Cada reel nuevo tiene su propio ID.
+- El control cubre la plantilla `instagram-reel`, cualquier pieza marcada `instagram` y los verticales `multi`, `tiktok` o `youtube`. Funciona con o sin plantilla. Frena la creación, las vistas previas, el storyboard, la cola, el montaje, la preparación de voz, las solicitudes creativas de Higgsfield y la exportación. La validación de archivos y el análisis de material existente siguen disponibles.
+- La huella vincula el ID, la marca, el contenido de la guía y la decisión. Se toleran los saltos de línea de Windows y de macOS. Cambiar la guía o el registro obliga a renovar la revisión y afecta la vigencia del storyboard y de las aprobaciones. Studio comprueba la guía de su compilación. Recarga el proyecto tras cambiar los archivos.
+- El control verifica constancia y vigencia de la revisión. El responsable evalúa si la decisión se refleja en el montaje. Para servicios externos y variantes ajenas al flujo de Video Factory, ejecuta `check` antes de cualquier envío. Mantén por separado los permisos de gasto y de publicación.
+
+Para una variante con exportador propio, reserva un ID distinto y conserva su `reel-review.json` en `productions/<id>/` aunque el material se guarde en privado. Haz que el exportador ejecute `npm run production:style -- check ID --brand MARCA` y se detenga ante cualquier error. En una entrada de Remotion personalizada añade `calculateMetadata={() => verifyBundledStyle({id, brandId})}` con la función de `src/rendering/reel-style.ts`. Devuelve también sus metadatos habituales si ya usaba esa función.
+
+`npm run production:style -- check-all` comprueba los registros desde un clon limpio sin acceder a las fotos, voces ni archivos privados. También forma parte de `npm run check` y `npm run regression`.
 
 ## Recursos locales, generativos e híbridos
 
 Dirección creativa decide por escena qué debe seguir siendo una captura o gráfico del montaje y qué puede adquirirse con Higgsfield. Especifica referencias, continuidad y restricciones. Asset Generator valida el permiso del prompt y de cada referencia, revisa el modelo y documenta la cotización. El responsable aprueba el máximo explícito para el plan y workspace antes de enviar un trabajo. [Plan y comandos de Higgsfield](provider-integration.md#dirección-y-plan-por-escena)
 
 Descarga el resultado a revisión privada, comprueba el archivo y registra la decisión con su SHA-256. Agrega los recursos admitidos al manifest y compón con archivos en `public/productions/`. Conserva la procedencia privada con la producción y revisa las transiciones y regiones afectadas. Registra cualquier costo pendiente de conciliación al entregar.
+
+## Narración
+
+Cuando el brief requiera locución, registra el guion en `narration.script` y consulta `node --import tsx scripts/narrator.ts plan ID`. En ausencia de una pista o de otra voz solicitada, usa el [narrador predeterminado de ElevenLabs](provider-integration.md#elevenlabs-mcp). Mantén las piezas sin narración y las grabaciones existentes. Confirma los permisos del texto y el presupuesto antes de enviar solicitudes externas.
 
 ## Modificaciones parciales
 

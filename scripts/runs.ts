@@ -9,6 +9,8 @@ import { slug, type Production } from "../src/contracts/schemas";
 
 import { capture } from "./processes";
 import { readBrand, readProduction } from "./registry";
+import { needsReelStyle } from "../src/contracts/reel-style";
+import { requireStyle, stylePaths } from "./reel-style";
 
 export const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const artifact = z.object({
@@ -18,6 +20,16 @@ const artifact = z.object({
 });
 const operation = z.enum([
   "preview",
+  "board",
+  "edit",
+  "proxy",
+  "transcribe",
+  "mix",
+  "matte",
+  "score",
+  "screen",
+  "worker",
+  "asset",
   "render",
   "qa",
   "studio",
@@ -40,6 +52,7 @@ export function snapshot(production: Production) {
   const { id, brandId } = production;
   const brand = readBrand(brandId);
   const folder = join("productions", id);
+  const { guide, record } = stylePaths(production);
   const code = ["src", "templates", folder].flatMap((root) =>
     readdirSync(root, { recursive: true, encoding: "utf8" })
       .filter(
@@ -61,16 +74,34 @@ export function snapshot(production: Production) {
       "studio-qa",
       "production",
       "registry",
+      "reel-style",
       "runs",
       "release",
       "release-cli",
+      "native",
+      "workers",
+      "tools-cli",
+      "higgsfield",
+      "edit",
+      "edit-cli",
+      "board",
+      "board-cli",
+      "cache",
       "processes",
     ].map((name) => `scripts/${name}.ts`),
+    "scripts/board-ui.js",
+    "scripts/board.html",
+    "scripts/generate-score.mjs",
+    "scripts/person-mask.m",
+    "providers/higgsfield/workflow.ts",
     "providers/local.ts",
     "providers/probe.ts",
     "providers/higgsfield/units.ts",
     "providers/higgsfield/ledger.ts",
     join(folder, "manifest.json"),
+    ...(needsReelStyle(production)
+      ? [guide, record].filter((file) => existsSync(file))
+      : []),
     ...["brief.md", "storyboard.md", "decisions.md"]
       .map((name) => join(folder, name))
       .filter((file) => existsSync(file)),
@@ -220,12 +251,19 @@ export async function withRun(
   let step = "validación de recursos";
   try {
     const production = readProduction(id);
+    const generating = !["validate", "import", "qa", "transcribe"].includes(op);
+    if (generating) {
+      step = "revisión de la guía de estilo";
+      requireStyle(production);
+    }
     run.inputs = snapshot(production);
     run.version = run.inputs.version;
     step = op;
     await action(production, run, folder);
     step = "verificación de versión";
-    if (snapshot(readProduction(id)).version !== run.version)
+    const current = readProduction(id);
+    if (generating) requireStyle(current);
+    if (snapshot(current).version !== run.version)
       throw new Error(
         "Cambió la versión durante el proceso. Repite la ejecución.",
       );

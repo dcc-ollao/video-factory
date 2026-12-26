@@ -1,0 +1,10 @@
+{
+  "by": "Codex",
+  "reference": "Mantener un eje óptico común entre la apertura, la interfaz y el cierre.",
+  "application": "En la demo del estudio, conservar el eje central al pasar de la apertura al panel de datos y destacar el punto de interés en rojo.",
+  "version": 1,
+  "id": "video-factory-showreel",
+  "brandId": "video-factory",
+  "reviewedAt": "2026-12-26T05:27:43.934Z",
+  "fingerprint": "9864882cb16f7ca53efa8ae86c161f5e78199f3ea276f34812d2fdd6093d2d70"
+}
