@@ -22,6 +22,7 @@
     "production:smoke": "tsx scripts/smoke.ts",
     "production:providers": "tsx scripts/production.ts providers",
     "production:import": "tsx scripts/production.ts import",
+    "credits": "tsx scripts/credits.ts",
     "production:higgsfield": "tsx scripts/higgsfield.ts",
     "production:board": "tsx scripts/board-cli.ts",
     "production:edit": "tsx scripts/edit-cli.ts",

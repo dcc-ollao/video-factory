@@ -47,6 +47,20 @@ npm run production:higgsfield -- live-check
 
 En PowerShell usa `npm.cmd` en los ejemplos con argumentos después de `--`. El 25 de noviembre de 2026, `live-check` verificó CLI 1.2.2, sesión Plus, 124 modelos y cotizaciones públicas de 0,15 créditos para `z_image` y 35 para `seedance_2_5` a 5 s, 720p y 9:16. El saldo se mantuvo, con cero envíos y cargas. Los precios y el catálogo varían por fecha y cuenta. El adaptador aproxima el saldo del workspace hacia abajo a seis decimales para absorber el ruido de representación.
 
+### Seguimiento mensual
+
+El cupo compartido de Nemi y Satoru Tech es de 1.000 créditos. `npm run credits` consulta el historial local y genera `output/higgsfield/credits.md` con las últimas 14 lecturas. `npm run --silent credits -- --json` entrega los mismos datos para automatizaciones. Ambos comandos funcionan sin conectarse a Higgsfield.
+
+La tarea diaria de Codex en el Mac se ejecuta a las 18:00 de Santiago. Para replicarla en otro equipo, programa una sola tarea con acceso al repositorio, Node y la sesión de Chrome. El horario y la sesión son locales. Clonar el repositorio copia el código del seguimiento. Mantén activo el equipo que hará la lectura.
+
+1. Abre la [suscripción de Higgsfield](https://higgsfield.ai/es/me/settings/subscription) en modo de solo lectura. Comprueba el saldo y el total en «Créditos mensuales restantes». Consulta el aviso de información contiguo para obtener el próximo reinicio en UTC. Ignora las recargas y la renovación anual.
+2. Si hay sesión y la lectura es inequívoca, ejecuta `npm run --silent credits -- observe --remaining N --total 1000 --reset YYYY-MM-DDTHH:mm:ssZ --json` desde la raíz. Sustituye N por el saldo real sin separador de miles y con punto decimal, y la fecha por el dato confirmado. Si la cuenta, el plan o el reinicio generan dudas, informa del problema y conserva la lectura anterior.
+3. Verifica el resultado. Revisa cambios de ciclo y de saldo, reservas, avisos de consumo (80, 95 y 100 %), disponibilidad superior a un cuarto en la última semana y créditos por vencer en las últimas 72 horas. El promedio por día es orientativo. La consulta no permite generar trabajos, cotizar, comprar ni cambiar ajustes.
+
+El historial completo reside en `.video-factory/higgsfield-monthly.json`, con escritura exclusiva y reemplazo atómico. El saldo mensual refleja todo el uso de esa suscripción, incluidos trabajos externos y devoluciones. Tras 36 horas sin lectura se marca como antiguo. Al llegar al reinicio queda pendiente la nueva lectura. El saldo sin usar vence y el sistema nunca simula una recarga.
+
+`quote` y `ledger` incluyen el informe del ciclo. El desglose de Video Factory lee cada espacio de trabajo del equipo por separado. Cuenta los cargos liquidados por fecha de envío y conserva las reservas abiertas de ciclos anteriores. El primer inicio se estima un mes antes del reinicio. Los siguientes usan el cierre observado del ciclo anterior cuando existe. Cada intento nuevo conserva la marca de su producción. Los anteriores sin marca quedan como `sin-marca`. Un cambio de saldo global no identifica la marca ni el trabajo. Evita sumar los importes locales al consumo global porque pueden estar reflejados en la misma lectura. Siguen vigentes los límites de producción, el saldo del espacio de trabajo y los permisos de gasto.
+
 ### Dirección y plan por escena
 
 Parte del storyboard y elige `local` para capturas, texto, métricas o animación propia, `generative` para una placa o clip generado, o `hybrid` si el recurso se combina con una capa local descrita en `localLayer`. Define intención, técnica, continuidad, cámara cuando aplique, encuadre, duración y revisión. Crea `productions/ID/higgsfield-plan.json` con una decisión por escena. El montaje admite un recurso visual por escena. Las variantes usan un intento explícito tras revisar la primera entrega.

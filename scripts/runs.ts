@@ -98,6 +98,7 @@ export function snapshot(production: Production) {
     "providers/probe.ts",
     "providers/higgsfield/units.ts",
     "providers/higgsfield/ledger.ts",
+    "providers/higgsfield/monthly.ts",
     join(folder, "manifest.json"),
     ...(needsReelStyle(production)
       ? [guide, record].filter((file) => existsSync(file))

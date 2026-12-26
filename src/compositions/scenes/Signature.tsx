@@ -19,9 +19,10 @@ export function Signature({ brand, production, scene, asset }: SceneProps) {
   const progress = ramp(frame, 0.3 * fps, 1.5 * fps);
   const logo =
     brand.logos.find((item) => item.variant === scene.theme) ?? brand.logos[0];
+  const treatment = scene.theme === "paper" ? undefined : logo?.onContrast;
   const size =
     Math.min(availableWidth * 0.65, availableHeight * 0.53) *
-    (1 - progress * 0.58);
+    (1 - progress * (logo?.onContrast && !asset ? 0.35 : 0.58));
   const headlineSize = Math.min(
     196 * unit,
     availableHeight / (scene.headline.length * 2.9),
@@ -38,6 +39,11 @@ export function Signature({ brand, production, scene, asset }: SceneProps) {
           left: "50%",
           top: availableHeight * (0.51 - progress * 0.23),
           translate: "-50% -50%",
+          ...(!asset &&
+            treatment === "paper" && {
+              display: "grid",
+              placeItems: "center",
+            }),
         }}
       >
         {asset ? (
@@ -50,7 +56,20 @@ export function Signature({ brand, production, scene, asset }: SceneProps) {
           <Img
             src={brandAssetUrl(brand.id, logo.file)}
             alt={logo.alt}
-            style={{ width: "100%", height: "100%", objectFit: "contain" }}
+            style={{
+              width: "100%",
+              height: treatment === "paper" ? "auto" : "100%",
+              maxHeight: "100%",
+              objectFit: "contain",
+              filter:
+                treatment === "white" ? "brightness(0) invert(1)" : undefined,
+              ...(treatment === "paper" && {
+                boxSizing: "border-box",
+                backgroundColor: brand.tokens.paper,
+                padding: "9%",
+                borderRadius: size * 0.08,
+              }),
+            }}
           />
         ) : (
           <Aperture color={colors.signal} grid={false} variant="lockup" />

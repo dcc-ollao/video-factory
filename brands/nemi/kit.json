@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "nemi",
-  "status": "provisional",
+  "status": "official",
   "name": "Nemi",
-  "description": "Kit de trabajo con logotipo, tipografías y colores tomados del frontend oficial de Nemi.",
+  "description": "Identidad audiovisual oficial de Nemi para salud en Chile. La guía de reels parte de «Qué pasaría si» y «Meteoritos».",
   "audience": "Profesionales de salud independientes y equipos clínicos en Chile.",
   "valueProposition": "Agenda en línea, recordatorios y cobro del precio o un abono al reservar, según la configuración y disponibilidad.",
-  "personality": ["Clínica serena", "Cercana", "Precisa"],
-  "tone": "Español de Chile, directo y respetuoso con pacientes y profesionales.",
+  "personality": ["Cercana", "Ingeniosa", "Respetuosa"],
+  "tone": "Español chileno hablado. Contar lo absurdo con seriedad de documental. El chiste recae en la coordinación manual.",
   "tokens": {
     "ink": "#003629",
     "paper": "#faf9f4",
@@ -34,22 +34,35 @@
     {
       "variant": "paper",
       "file": "nemi-wordmark.svg",
-      "alt": "Nemi"
+      "alt": "Nemi",
+      "onContrast": "paper"
     }
   ],
   "iconography": "Acentos de línea y esquinas suaves. El wordmark conserva sus colores de origen.",
-  "artDirection": "Serene Clinical según el frontend de Nemi, con verde clínico, papel cálido y coral como acento.",
-  "photography": "Fotografía editorial con luz lateral natural, fisonomías y espacios ficticios. Usa materiales oficiales o licenciados.",
-  "motion": "Movimientos de cámara contenidos, cortes por forma y contraste de escala.",
-  "audio": "Ambiente clínico sutil con música original instrumental y sin voz para este Reel.",
+  "artDirection": "Personaje 2D de silueta clara. Una exageración por historia, una función real y un segundo chiste visual. Firma en verde clínico, papel cálido y coral.",
+  "photography": "Ilustrar situaciones reconocibles de distintas profesiones de salud. Reservar la fotografía editorial con luz natural para piezas que la pidan.",
+  "motion": "Abrir con el problema, escalar con gestos y cambios de tamaño. Dejar una pausa antes del remate. Mantener la agenda, las palabras clave y el logo legibles en silencio.",
+  "audio": "Diego cuando haya narración. Subir el entusiasmo, respirar y bajar la voz al final. Efectos breves y fondo bajo para dar aire al remate.",
   "restrictions": [
-    "Identidad visual documentada en el frontend. El kit editorial sigue pendiente de aprobación de marca.",
+    "Alternar especialidades de salud en el relato, el entorno, los textos y los hashtags. Evitar reducir la marca a odontología.",
     "Evita datos de pacientes y promesas cuantificadas de asistencia.",
     "No presentes un pago exitoso ni afirmes disponibilidad de cobros sin confirmar el entorno de publicación."
   ],
   "references": [
     "https://nemi.cl/",
-    "Frontend de Nemi · DESIGN.md, src/styles/tokens.css y src/assets/brand/nemi-wordmark.svg"
+    "Frontend de Nemi · DESIGN.md, src/styles/tokens.css y src/assets/brand/nemi-wordmark.svg",
+    "brands/nemi/reels.md · primeros dos reels de @nemi.chl"
   ],
-  "callsToAction": ["Conoce Nemi"]
+  "callsToAction": ["Entra a nemi.cl", "Conoce Nemi"],
+  "themes": {
+    "paper": {
+      "signal": "#376757"
+    },
+    "ink": {
+      "muted": "#faf9f4"
+    },
+    "accent": {
+      "muted": "#003629"
+    }
+  }
 }

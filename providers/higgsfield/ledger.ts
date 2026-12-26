@@ -5,6 +5,7 @@ import {
   fsyncSync,
   mkdirSync,
   openSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   renameSync,
@@ -85,6 +86,7 @@ export type Media = z.infer<typeof mediaSchema>;
 const attemptSchema = z.strictObject({
   id: providerId,
   production: slug,
+  brandId: slug.optional(),
   request: generationSchema,
   effective: snapshotSchema,
   workspacePlan: note,
@@ -199,6 +201,17 @@ export class Ledger {
   constructor(
     private readonly root = join(homedir(), ".video-factory", "higgsfield"),
   ) {}
+
+  workspaces() {
+    if (!existsSync(this.root)) return [];
+    return readdirSync(realDirectory(this.root), { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isDirectory() && hashSchema.safeParse(entry.name).success,
+      )
+      .map((entry) => entry.name)
+      .sort();
+  }
 
   read(workspace: string): State {
     const path = join(this.folder(workspace), "ledger.json");

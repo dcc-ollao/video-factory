@@ -12,6 +12,11 @@ import {
 } from "../providers/higgsfield/ledger";
 import { createMediaWorkflow } from "../providers/higgsfield/media";
 import {
+  MonthlyHistory,
+  monthlyReport,
+  workspaceUsage,
+} from "../providers/higgsfield/monthly";
+import {
   generationSchema,
   hashSchema,
   modelId,
@@ -266,6 +271,21 @@ async function main() {
       throw new Error("La aceptación creativa cambió. Vuelve a cotizar.");
   };
   const ledger = new Ledger();
+  const tracking = (workspace: string) => {
+    let account;
+    try {
+      account = monthlyReport(new MonthlyHistory().read());
+    } catch {
+      // La conciliación de un trabajo sigue disponible con el historial mensual dañado.
+      return {
+        status: "invalid",
+        warning: "Revisa el historial con npm run credits.",
+      };
+    }
+    if (account.status === "missing" || account.status === "expired")
+      return account;
+    return { account, local: workspaceUsage(ledger.read(workspace), account) };
+  };
   const workflow = createWorkflow(cli, ledger);
   const media = createMediaWorkflow(cli, ledger);
   if (name === "quote") {
@@ -282,6 +302,7 @@ async function main() {
       plan: ticket.plan,
       planHash: ticket.planHash,
       balance: credits(ticket.balance),
+      monthly: tracking(ticket.workspace),
       reserved: credits(reserved),
       priorCommitments: credits(committed),
       total: credits(
@@ -324,6 +345,7 @@ async function main() {
       hashSchema.parse(required("approval")),
       {
         retry,
+        brandId: readProduction(productionId).brandId,
         verifyCreative,
         verifyAvailable: () => {
           verifyCreative();
@@ -339,6 +361,7 @@ async function main() {
       workflow.summary(productionId);
     return print({
       ...scope,
+      monthly: tracking(scope.workspace),
       balance: credits(balance),
       reserved: credits(reserved),
       committed: credits(committed),

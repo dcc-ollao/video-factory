@@ -1,31 +1,74 @@
 {
   "schemaVersion": 1,
   "id": "satoru-tech",
-  "status": "provisional",
+  "status": "official",
   "name": "Satoru Tech",
-  "description": "Espacio de trabajo provisional sin recursos de marca aprobados.",
-  "audience": "Por definir con el responsable de marca.",
-  "valueProposition": null,
-  "personality": ["Por definir"],
-  "tone": "Claro y directo durante el trabajo preliminar.",
+  "description": "Software a medida, integraciones y automatización para empresas.",
+  "audience": "Pymes y equipos que construyen productos digitales en Chile.",
+  "valueProposition": "Ingeniería que resuelve.",
+  "tone": "Español chileno directo y tranquilo. Abrir con una decisión de negocio reconocible. Hablar en primera persona plural al presentar Satoru.",
+  "personality": ["Clara", "Precisa", "Resolutiva"],
   "tokens": {
-    "ink": "#171717",
-    "paper": "#efede8",
-    "accent": "#a8612b",
-    "dim": "#79736b",
-    "displayFont": "Manrope Variable",
-    "monoFont": "IBM Plex Mono"
+    "ink": "#0B1322",
+    "paper": "#F7F8FA",
+    "accent": "#284CDD",
+    "dim": "#C4C5D7",
+    "displayFont": "Geist",
+    "monoFont": "JetBrains Mono",
+    "edge": "#060E1D"
   },
-  "logos": [],
-  "iconography": "Por definir. Usar elementos geométricos neutros en pruebas.",
-  "artDirection": "Prototipo de composición con tinta, papel y un color de prueba.",
-  "photography": "Usar recursos propios o con autorización documentada.",
-  "motion": "Entradas breves, pausas legibles y control por fotograma.",
-  "audio": "Por definir. Música y locución con derechos registrados.",
-  "restrictions": [
-    "Los colores neutros y las tipografías sirven solo para pruebas internas.",
-    "Incorporar identidad, afirmaciones y llamadas a la acción solo desde un kit oficial aprobado."
+  "fontFiles": [
+    {
+      "family": "Geist",
+      "file": "fonts/Geist-Variable.woff2",
+      "weight": "100 900",
+      "license": "SIL Open Font License 1.1 · fonts/Geist-OFL.txt"
+    },
+    {
+      "family": "JetBrains Mono",
+      "file": "fonts/JetBrainsMono-Variable.woff2",
+      "weight": "100 800",
+      "license": "SIL Open Font License 1.1 · fonts/JetBrainsMono-OFL.txt"
+    }
   ],
-  "references": [],
-  "callsToAction": []
+  "logos": [
+    {
+      "variant": "logo-05",
+      "file": "satoru-logo-05-transparent.png",
+      "alt": "Satoru Tech",
+      "onContrast": "white"
+    }
+  ],
+  "iconography": "Documentos, cuadrícula y líneas de decisión.",
+  "artDirection": "Retícula, aire y una pregunta grande. Fondo Night, apertura y firma Deep. Cobalto para la acción y aqua para conexiones y estados resueltos. Geist para títulos y subtítulos, JetBrains Mono para etiquetas técnicas.",
+  "photography": "Capturas autorizadas, diagramas ilustrativos y recorridos físicos que expliquen un proceso. Componer cifras y pantallas en edición.",
+  "motion": "Seguir un dato entre uno o dos elementos. Pausa para decidir, criterio técnico y una acción concreta.",
+  "audio": "Diego cuando haya narración. Voz conversada y segura. Dejar una pausa tras la pregunta y marcar con sonido solo los cambios relevantes.",
+  "restrictions": [
+    "Mantener el original 05 con TECH debajo, sin deformarlo ni conectar líneas del diagrama al logo. Usar blanco sobre oscuro.",
+    "Usar datos ficticios o autorizados y evitar promesas o resultados sin evidencia.",
+    "Evitar robots de stock y neón violeta. Reservar rojo y ámbar para fricción puntual."
+  ],
+  "references": [
+    "SATORU_TECH_BRAND_BIBLE_v1_2.md",
+    "SATORU_TECH_REELS_LANZAMIENTO_2026.md",
+    "satoru-tech/dist/assets @070f7a1",
+    "brands/satoru-tech/reels.md · paleta completa y reels de @satorutech.cl"
+  ],
+  "callsToAction": ["Guarda esta guía", "Escríbenos «AUTOMATIZAR»"],
+  "themes": {
+    "ink": {
+      "fg": "#DBE2F8",
+      "signal": "#51DAD4"
+    },
+    "paper": {
+      "fg": "#181B22",
+      "muted": "#222A3A"
+    },
+    "accent": {
+      "fg": "#F7F8FA",
+      "signal": "#F7F8FA",
+      "muted": "#F7F8FA"
+    }
+  }
 }

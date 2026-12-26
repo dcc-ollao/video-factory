@@ -63,7 +63,7 @@ Cada preset admite 24, 25, 30 y 60 FPS. Los márgenes están en [presets.ts](src
 
 ## Incorporar una marca oficial
 
-Copia [el kit base](brands/_template/kit.json) a `brands/<id>/kit.json` y usa el mismo `id` en el archivo y la carpeta. Para Nemi, Satoru Tech o Brif parte del kit provisional correspondiente. Al recibir la identidad aprobada, actualiza audiencia, propuesta, tono, tokens, recursos y restricciones. Cambia `status` a `official` solo con esa aprobación. La demo usa el kit propio `video-factory`.
+Copia [el kit base](brands/_template/kit.json) a `brands/<id>/kit.json` y usa el mismo `id` en el archivo y la carpeta. [Nemi](brands/nemi/kit.json) y [Satoru Tech](brands/satoru-tech/kit.json) ya tienen kits oficiales con logos, fuentes locales y reglas de contraste. Brif sigue provisional. Al recibir la identidad aprobada, actualiza audiencia, propuesta, tono, tokens, recursos y restricciones. Cambia `status` a `official` solo con esa aprobación. La demo usa el kit propio `video-factory`.
 
 Guarda logos y fuentes licenciadas en `public/brands/<id>/`. Declara cada logo en `logos` con `variant`, `file` y `alt`. Las escenas de firma buscan la variante `ink`, `paper` o `accent` según su fondo y usan la primera variante si no hay coincidencia. Conserva la fuente y el permiso de uso del logo en el registro de marca. Agrega fuentes locales como `fontFiles` y apunta `tokens.displayFont` y `tokens.monoFont` al nombre de familia elegido. Mantén los pesos y la licencia declarados. El siguiente fragmento muestra las entradas de un kit.
 
@@ -122,6 +122,8 @@ El estado muestra las restricciones del manifest, el costo externo registrado en
 Ejecuta `npm run regression` para comprobar las reglas, el inspector en Chromium, el showreel y una producción sintética sin los PNG privados de Nemi ni credenciales. Para verificar todos los archivos del estudio usa `npm run check` con los recursos locales presentes.
 
 ### Higgsfield para recursos generativos
+
+`npm run credits` actualiza el informe local `output/higgsfield/credits.md` de los 1.000 créditos mensuales con la última lectura, los vencimientos y las reservas por marca. Funciona sin sesión de la CLI. La [consulta diaria de solo lectura](docs/provider-integration.md#seguimiento-mensual) necesita la sesión de la web en el equipo que la ejecuta. El historial queda fuera de Git.
 
 Video Factory puede adquirir imágenes y clips con la CLI oficial de suscripción. Elige por escena entre recursos locales, generativos o híbridos. Cotiza los parámetros y referencias autorizados, confirma el máximo acumulado en créditos y revisa los archivos antes de incorporarlos al manifest. Remotion renderiza con los archivos locales.
 

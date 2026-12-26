@@ -163,6 +163,7 @@ export function createWorkflow(cli: HiggsfieldCli, ledger: Ledger) {
       approvalId: string,
       options: {
         retry?: string;
+        brandId?: string;
         verifyAvailable?: () => void;
         verifyCreative?: () => void;
       } = {},
@@ -243,6 +244,7 @@ export function createWorkflow(cli: HiggsfieldCli, ledger: Ledger) {
         const attempt: Attempt = {
           id: randomUUID(),
           production: plan.productionId,
+          brandId: options.brandId,
           request,
           effective,
           estimate,

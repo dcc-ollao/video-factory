@@ -12,7 +12,7 @@ Referencia editorial · 26 de diciembre de 2026 · [@satorutech.cl](https://www.
 
 ## Paleta para composición
 
-La guía de marca v1.2 y el plan de lanzamiento definen los siguientes usos. Los valores neutros del [kit provisional](kit.json) son de prueba. Para un reel nuevo, trasladar esta dirección al diseño y revisar los colores renderizados.
+La guía de marca v1.2 y el plan de lanzamiento definen los siguientes usos. El [kit oficial](kit.json) aplica la paleta a los temas del montaje. Verificar en el render los colores y la legibilidad de la firma.
 
 | Color      | Hex       | Uso                                           |
 | ---------- | --------- | --------------------------------------------- |
@@ -38,4 +38,4 @@ La guía de marca v1.2 y el plan de lanzamiento definen los siguientes usos. Los
 
 **Prueba de guion · idea nueva.** «Vendiste el último producto en la tienda. ¿Por qué la web todavía ofrece uno?». Seguir una caja desde el mostrador hasta despacho y revelar cuándo debería descontarse del inventario.
 
-**Fuentes.** SATORU_TECH_BRAND_BIBLE_v1_2.md, SATORU_TECH_REELS_LANZAMIENTO_2026.md, estilos del sitio de Satoru Tech y los tres reels enlazados. Esta ficha orienta los próximos briefs y mantiene el estado provisional del kit.
+**Fuentes.** SATORU_TECH_BRAND_BIBLE_v1_2.md, SATORU_TECH_REELS_LANZAMIENTO_2026.md, estilos del sitio de Satoru Tech y los tres reels enlazados.

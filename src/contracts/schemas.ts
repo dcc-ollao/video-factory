@@ -70,9 +70,20 @@ export const brandSchema = z
       paper: rgb,
       accent: rgb,
       dim: rgb,
+      edge: rgb.optional(),
       displayFont: fontFamily,
       monoFont: fontFamily,
     }),
+    themes: z
+      .partialRecord(
+        z.enum(["ink", "paper", "accent"]),
+        z.strictObject({
+          fg: rgb.optional(),
+          signal: rgb.optional(),
+          muted: rgb.optional(),
+        }),
+      )
+      .optional(),
     fontFiles: z
       .array(
         z.strictObject({
@@ -100,6 +111,7 @@ export const brandSchema = z
           "Usa un archivo de imagen.",
         ),
         alt: text,
+        onContrast: z.enum(["paper", "white"]).optional(),
       }),
     ),
     iconography: text,

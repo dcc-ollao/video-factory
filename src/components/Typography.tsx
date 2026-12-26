@@ -48,7 +48,7 @@ export function KineticHeadline({
         textAlign: align,
         fontWeight: 800,
         lineHeight: 0.94,
-        letterSpacing: "-0.075em",
+        letterSpacing: "var(--vf-headline-spacing, -0.075em)",
       }}
     >
       {lines.map((line, index) => {
@@ -149,7 +149,7 @@ export function SupportingCopy({
         fontSize: 43 * unit,
         fontWeight: 600,
         lineHeight: 1.15,
-        letterSpacing: "-0.035em",
+        letterSpacing: "var(--vf-copy-spacing, -0.035em)",
         opacity: progress,
         translate: `0 ${(1 - progress) * 16 * unit}px`,
         ...style,

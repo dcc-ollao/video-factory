@@ -4,13 +4,20 @@ import { brandFont } from "./BrandFonts";
 import { formats } from "../contracts/presets";
 import type { Brand, Production, Scene } from "../contracts/schemas";
 
-export const palette = (brand: Brand, theme: Scene["theme"]) => {
+export const palette = (
+  brand: Brand,
+  theme: Scene["theme"],
+  kind?: Scene["kind"],
+) => {
   const { ink, paper, accent, dim } = brand.tokens;
+  const edge = kind === "title" || kind === "logo" || kind === "end";
+  const dark = edge ? (brand.tokens.edge ?? ink) : ink;
+  const custom = brand.themes?.[theme];
   return {
-    bg: theme === "accent" ? accent : theme === "paper" ? paper : ink,
-    fg: theme === "ink" ? paper : ink,
-    signal: theme === "accent" ? ink : accent,
-    muted: dim,
+    bg: theme === "accent" ? accent : theme === "paper" ? paper : dark,
+    fg: custom?.fg ?? (theme === "ink" ? paper : ink),
+    signal: custom?.signal ?? (theme === "accent" ? ink : accent),
+    muted: custom?.muted ?? dim,
   };
 };
 
@@ -56,9 +63,16 @@ export function Stage({
   children: ReactNode;
 }) {
   const { safe } = useStage(production);
-  const colors = palette(brand, scene.theme);
+  const colors = palette(brand, scene.theme, scene.kind);
   const style = {
     "--vf-mono": brandFont(brand, "mono"),
+    // El espaciado de la demo está ajustado a Manrope.
+    ...(brand.fontFiles?.some(
+      (font) => font.family === brand.tokens.displayFont,
+    ) && {
+      "--vf-headline-spacing": "-0.022em",
+      "--vf-copy-spacing": "0em",
+    }),
     overflow: "hidden",
     color: colors.fg,
     fontFamily: brandFont(brand, "display"),
