@@ -2,20 +2,42 @@
 
 Estudio audiovisual local basado en Remotion. Un kit de marca y un manifest por producción definen las escenas, el montaje y los recursos. Codex o Claude Code pueden convertir un brief en una pieza que se previsualiza en Studio y se exporta como MP4.
 
+![Remotion Studio con la escena Interfaz en acción en el fotograma 388 y las cinco escenas del montaje en la línea de tiempo](docs/readme/studio.png)
+
+*La línea roja marca el fotograma 388 del [showreel](productions/video-factory-showreel/manifest.json). La escena `interfaz` comienza en el 265. Si la abres por separado, el mismo instante corresponde al fotograma 123.*
+
+## Del guion a la entrega
+
+```mermaid
+flowchart TD
+    A["Brief y guía de marca"] --> B["Revisión de estilo y storyboard"]
+    B --> C["Manifest con escenas, tiempos y recursos"]
+    D["Kit de marca"] --> E["Validar y registrar composiciones"]
+    C --> E
+    E --> F["Revisar en Remotion Studio"]
+    F -->|Ajustar| C
+    F -->|Exportar| G["Render MP4"]
+    G --> H["Revisar fotogramas y comprobar el archivo"]
+```
+
+[Root.tsx](src/Root.tsx) registra tanto el montaje como sus escenas. [La línea de tiempo](src/contracts/timeline.ts) descuenta cada transición una vez. En la demo, las cinco escenas suman 800 fotogramas y las cuatro transiciones solapan 50. Quedan **750 fotogramas**, equivalentes a 25 segundos a 30 FPS.
+
 ## Empezar
 
 Instala Node.js 22.13 o superior de la rama 22, npm y Git. Instala FFmpeg y FFprobe y verifica que estén en PATH. El control de Studio usa Microsoft Edge en Windows y Chrome en macOS. La primera compilación o el primer render pueden descargar el navegador y los binarios públicos que usa Remotion.
 
 ```sh
 npm ci
-npm run check
-npm test
+npm run production:style -- check video-factory-showreel
+npm run production:validate -- video-factory-showreel
 npm run dev
 ```
 
 Abre la dirección local que imprime Studio y selecciona `video-factory-showreel`. Con el puerto por defecto, abre [la composición del showreel](http://localhost:3000/video-factory-showreel). Hay seis muestras ejecutables en **Plantillas** y composiciones aisladas dentro de la carpeta de cada producción. Edita el manifest en el repositorio y observa el resultado en Studio. Reinicia Studio si una producción recién creada tarda en aparecer. En PowerShell usa `npm.cmd` en los ejemplos con argumentos después de `--`.
 
-El showreel dura 25 s y es vertical, a 1080 × 1920 y 30 FPS. El [informe de calidad](productions/video-factory-showreel/quality.md) describe el render y la revisión.
+En el contador de la línea de tiempo, escribe `388` y pulsa Enter para reproducir la captura. La demo usa el formato vertical de 1080 × 1920. El [informe de calidad](productions/video-factory-showreel/quality.md) describe el render y la revisión.
+
+Para validar el estudio completo, ejecuta `npm run check` y `npm test`. La comprobación global incluye producciones con recursos privados que [Git excluye](.gitignore). Si faltan en una copia nueva, usa la validación específica de la demo para explorarla. Para trabajar en las demás producciones, recupera sus recursos autorizados en las rutas del manifest y repite la comprobación global.
 
 ## Pedir una producción
 
